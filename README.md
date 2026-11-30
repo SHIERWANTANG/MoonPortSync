@@ -118,4 +118,4 @@ moon run --target wasm scripts/verify.mbtx
 - [三分钟演示步骤](docs/DEMO.md)
 - [贡献说明](CONTRIBUTING.md) 与 [变更记录](CHANGELOG.md)
 
-项目源码采用 [MIT](LICENSE)。目前交付为本地参赛工程；公开仓库 URL、参赛者 GitHub ID 和报名提交尚待落实。比赛时间以 [赛事官网](https://moonbitlang.github.io/Hackathon2026/) 公告为准。
+项目源码采用 [MIT](LICENSE)。示例数据来源与许可详见 [第三方声明](THIRD_PARTY_NOTICES.md)。赛事安排以 [赛事官网](https://moonbitlang.github.io/Hackathon2026/) 公告为准。
