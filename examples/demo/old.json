@@ -1,0 +1,8 @@
+[
+  {"id":"date/non-padded","input":"2026-2-9","expected":true},
+  {"id":"date/leap","input":"2024-02-29","expected":true},
+  {"id":"date/legacy","input":"26-02-09","expected":true},
+  {"id":"date/timezone","input":"2026-02-09T12:00+09:00","expected":"2026-02-09T03:00Z"},
+  {"id":"date/name-only","input":"2026-02-30","expected":true},
+  {"id":"date/format-only","input":{"year":2026,"month":2,"day":9},"expected":{"valid":true,"iso":"2026-02-09"}}
+]

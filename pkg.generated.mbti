@@ -1,0 +1,100 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonportsync/moonportsync"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn canonical_json(String) -> String raise
+
+pub fn compare_texts(String, String, String, String) -> Report raise
+
+pub fn parse_config(String) -> Config raise
+
+// Errors
+pub(all) suberror SyncError {
+  Invalid(String)
+}
+pub impl Show for SyncError
+
+// Types and methods
+#derive(@json.ToJson)
+pub(all) struct Case {
+  id : String
+  input : @json.Json
+  expected : @json.Json
+  location : String
+}
+
+#derive(@json.ToJson)
+pub(all) struct Change {
+  id : String
+  kind : String
+  old : Case?
+  new : Case?
+  mapping : LocalRecord?
+  local_status : String
+}
+
+#derive(@json.ToJson)
+pub(all) struct Config {
+  name : String
+  old : Source
+  new : Source
+  mapping_file : String?
+  extract : Extractor
+}
+
+#derive(@json.ToJson)
+pub(all) struct Diagnostic {
+  code : String
+  message : String
+  locations : Array[String]
+}
+
+#derive(@json.ToJson)
+pub(all) struct Extractor {
+  groups : String
+  cases : String
+  group_id : Array[String]
+  id : Array[String]
+  group_input : Array[String]
+  input : Array[String]
+  expected : Array[String]
+}
+
+#derive(@json.ToJson)
+pub(all) struct LocalRecord {
+  id : String
+  location : String?
+  reviewed_version : String?
+  expected : @json.Json?
+  skip_reason : String?
+}
+
+#derive(@json.ToJson)
+pub(all) struct Report {
+  schema_version : String
+  name : String
+  old : Source
+  new : Source
+  old_count : Int32
+  new_count : Int32
+  unchanged : Int32
+  changes : Array[Change]
+  diagnostics : Array[Diagnostic]
+}
+pub fn Report::needs_review(Self) -> Bool
+pub fn Report::to_json_string(Self) -> String
+pub fn Report::to_markdown(Self) -> String
+
+#derive(@json.ToJson)
+pub(all) struct Source {
+  file : String
+  version : String
+}
+
+// Type aliases
+
+// Traits

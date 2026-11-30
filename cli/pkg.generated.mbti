@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonportsync/moonportsync/cli"
+
+// Values
+pub fn parse_args(Array[String]) -> Options raise
+
+pub fn usage() -> String
+
+// Errors
+pub(all) suberror UsageError {
+  Usage(String)
+}
+pub impl Show for UsageError
+
+// Types and methods
+pub(all) struct Options {
+  config : String?
+  output : String?
+  format : String
+  fail_on_review : Bool
+  help : Bool
+  version : Bool
+}
+
+// Type aliases
+
+// Traits

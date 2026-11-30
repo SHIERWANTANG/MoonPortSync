@@ -1,0 +1,6 @@
+{
+  "name": "Formatting-only control",
+  "old": {"file": "old.json", "version": "before-format"},
+  "new": {"file": "new.json", "version": "after-format"},
+  "extract": {"cases": "/*"}
+}

@@ -1,0 +1,26 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/process",
+}
+----
+
+///|
+async fn main {
+  for example in ["demo", "formatting", "json-schema", "json-patch"] {
+    let result = @process.run(
+      "moon",
+      [
+        "run",
+        "cmd/main",
+        "--",
+        "--config",
+        "examples/" + example + "/config.json",
+        "--output",
+        "examples/" + example + "/report.md",
+      ],
+      no_console_window=true,
+    )
+    assert_eq(result.exit_code, 0)
+  }
+}

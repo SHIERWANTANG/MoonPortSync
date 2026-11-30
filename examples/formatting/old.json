@@ -1,0 +1,1 @@
+[{"id":"stable","input":{"b":[1,2],"a":1.00},"expected":{"valid":true,"value":1000}}]

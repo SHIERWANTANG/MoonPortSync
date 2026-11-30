@@ -1,0 +1,7 @@
+[
+  {
+    "expected": {"value": 1e3, "valid": true},
+    "input": {"a": 1, "b": [1, 2]},
+    "id": "stable"
+  }
+]

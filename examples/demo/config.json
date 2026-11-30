@@ -1,0 +1,7 @@
+{
+  "name": "Date parser port · 演示数据",
+  "old": {"file": "old.json", "version": "v1.0"},
+  "new": {"file": "new.json", "version": "v1.1"},
+  "local": "local.json",
+  "extract": {"cases": "/*", "id": ["/id"], "input": ["/input"], "expected": ["/expected"]}
+}

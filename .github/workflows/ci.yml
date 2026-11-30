@@ -1,0 +1,32 @@
+name: Verify MoonPortSync
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install official MoonBit toolchain
+        run: curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+      - name: Show toolchain
+        run: $HOME/.moon/bin/moon version --all
+      - name: Add MoonBit to PATH
+        run: echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Format
+        run: moon fmt --check . scripts/verify.mbtx scripts/refresh_reports.mbtx
+      - name: Check
+        run: moon check --deny-warn
+      - name: JavaScript tests
+        run: moon test --deny-warn
+      - name: WebAssembly tests
+        run: moon test --target wasm --deny-warn
+      - name: End-to-end verification
+        run: moon run --target wasm --deny-warn scripts/verify.mbtx

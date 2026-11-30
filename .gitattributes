@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.json text eol=lf
+*.mbt text eol=lf
+*.mbtx text eol=lf
+*.md text eol=lf
+# Preserve the upstream license notice file verbatim, including its final blank line.
+examples/json-patch/UPSTREAM_README.md whitespace=-blank-at-eof

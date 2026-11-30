@@ -1,0 +1,9 @@
+{
+  "name": "JSON Patch · add replaces existing null-valued field",
+  "old": {"file":"old.json","version":"f4962be7813732a1fc06e01d17c316ac79226733"},
+  "new": {"file":"new.json","version":"a27a73cc6269f1d9277459bf1b8d2e0595945f86"},
+  "extract": {
+    "cases":"/*", "id":["/doc","/patch"],
+    "input":["/doc","/patch"], "expected":["/expected","/error"]
+  }
+}

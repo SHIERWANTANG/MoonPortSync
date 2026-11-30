@@ -1,0 +1,203 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn cli(
+  args : Array[String],
+  expected_exit : Int32,
+) -> @process.ProcessResult {
+  let command = ["_build/js/debug/build/cmd/main/main.js"]
+  for arg in args {
+    command.push(arg)
+  }
+  let result = @process.run(
+    "node",
+    command,
+    stdout=Collect,
+    stderr=Collect,
+    no_console_window=true,
+  )
+  if result.exit_code != expected_exit {
+    fail(
+      "Expected exit \{expected_exit}, got \{result.exit_code}: " +
+      result.stderr_text(),
+    )
+  }
+  result
+}
+
+///|
+async fn main {
+  let build = @process.run(
+    "moon",
+    ["build", "--target", "js", "--deny-warn"],
+    stdout=Collect,
+    stderr=Collect,
+    no_console_window=true,
+  )
+  if build.exit_code != 0 {
+    fail(build.stderr_text())
+  }
+  @fs.mkdir("_build/verification", recursive=true, allow_existing=true)
+  let demo = cli(
+    [
+      "--config", "examples/demo/config.json", "--format", "json", "--fail-on-review",
+    ],
+    1,
+  )
+  guard @json.parse(demo.stdout_text())
+    is {
+      "old_count": 6,
+      "new_count": 6,
+      "unchanged": 1,
+      "changes": Array(changes),
+      "diagnostics": [],
+      ..
+    } else {
+    fail("Unexpected demo summary")
+  }
+  assert_eq(changes.length(), 6)
+  assert_true(
+    changes.any(c => {
+      c
+      is { "kind": "expected_changed", "local_status": "stale_expectation", .. }
+    }),
+  )
+  assert_true(changes.any(c => c is { "local_status": "skip_invalidated", .. }))
+  let formatting = cli(
+    [
+      "--config", "examples/formatting/config.json", "--format", "json", "--fail-on-review",
+    ],
+    0,
+  )
+  assert_true(
+    @json.parse(formatting.stdout_text())
+    is { "changes": [], "diagnostics": [], "unchanged": 1, .. },
+  )
+  let schema = cli(
+    ["--config", "examples/json-schema/config.json", "--format", "json"],
+    0,
+  )
+  assert_true(
+    @json.parse(schema.stdout_text())
+    is {
+      "old_count": 78,
+      "new_count": 79,
+      "unchanged": 78,
+      "changes": [{ "kind": "added", .. }],
+      "diagnostics": [],
+      ..
+    },
+  )
+  let patch = cli(
+    ["--config", "examples/json-patch/config.json", "--format", "json"],
+    0,
+  )
+  guard @json.parse(patch.stdout_text())
+    is {
+      "changes": [
+        {
+          "kind": "expected_changed",
+          "old": {
+            "expected": { "/error": "'add' target already set", .. },
+            ..
+          },
+          "new": { "expected": { "/expected": { "foo": 1, .. }, .. }, .. },
+          ..
+        },
+      ],
+      "diagnostics": Array(diagnostics),
+      ..
+    } else {
+    fail("Real JSON Patch change was not identified")
+  }
+  assert_eq(diagnostics.length(), 18)
+  for example in ["demo", "formatting", "json-schema", "json-patch"] {
+    let config = "examples/" + example + "/config.json"
+    let report = cli(["--config", config], 0)
+    assert_eq(
+      report.stdout_text(),
+      @fs.read_text("examples/" + example + "/report.md"),
+    )
+  }
+  let output_path = "_build/verification/report.md"
+  ignore(
+    cli(["--config", "examples/demo/config.json", "--output", output_path], 0),
+  )
+  assert_eq(
+    @fs.read_text(output_path),
+    @fs.read_text("examples/demo/report.md"),
+  )
+  // Replacing an existing report must also succeed.
+  ignore(
+    cli(["--config", "examples/demo/config.json", "--output", output_path], 0),
+  )
+  let config_before = @fs.read_text("examples/demo/config.json")
+  let overwrite = cli(
+    [
+      "--config", "examples/demo/config.json", "--output", "examples/demo/config.json",
+    ],
+    2,
+  )
+  assert_true(overwrite.stderr_text().contains("overwrite"))
+  assert_eq(@fs.read_text("examples/demo/config.json"), config_before)
+  ignore(
+    cli(
+      [
+        "--config", "examples/demo/config.json", "--output", "examples/demo/old.json",
+      ],
+      2,
+    ),
+  )
+  ignore(
+    cli(
+      [
+        "--config", "examples/demo/config.json", "--output", "examples/demo/local.json",
+      ],
+      2,
+    ),
+  )
+  ignore(cli(["--config", "_build/verification/not-present.json"], 2))
+  ignore(cli(["--config", "examples/demo/config.json", "--format", "xml"], 2))
+  ignore(
+    cli(
+      [
+        "--config", "examples/demo/config.json", "--output", "_build/verification/missing-parent/report.md",
+      ],
+      2,
+    ),
+  )
+  ignore(cli(["--config"], 2))
+  ignore(cli(["--unknown"], 2))
+  ignore(cli([], 2))
+  assert_true(cli(["--help"], 0).stdout_text().contains("--fail-on-review"))
+  assert_true(cli(["--version"], 0).stdout_text().contains("0.1.0"))
+  @fs.write_text("_build/verification/invalid.json", "{invalid json")
+  let invalid = cli(["--config", "_build/verification/invalid.json"], 2)
+  assert_true(invalid.stdout_text() == "")
+  @fs.write_binary("_build/verification/invalid-utf8.json", [0xff, 0xfe, 0xff])
+  ignore(cli(["--config", "_build/verification/invalid-utf8.json"], 2))
+  // Resolve source files from the config's directory, not the caller's cwd.
+  let elsewhere = @process.run(
+    "node",
+    [
+      "../js/debug/build/cmd/main/main.js", "--config", "../../examples/formatting/config.json",
+      "--format", "json",
+    ],
+    cwd="_build/verification",
+    stdout=Collect,
+    stderr=Collect,
+    no_console_window=true,
+  )
+  assert_eq(elsewhere.exit_code, 0)
+  assert_true(@json.parse(elsewhere.stdout_text()) is { "changes": [], .. })
+  println(
+    "End-to-end verification passed: fixtures, golden reports, JSON, UTF-8, paths, overwrite protection, and exit codes 0/1/2.",
+  )
+}

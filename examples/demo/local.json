@@ -1,0 +1,7 @@
+[
+  {"id":"date/non-padded","location":"local_port/date_test.mbt:4","reviewed_version":"v1.0","expected":true},
+  {"id":"date/leap","location":"local_port/date_test.mbt:12","reviewed_version":"v1.0","expected":true},
+  {"id":"date/legacy","location":"local_port/date_test.mbt:17","reviewed_version":"v1.0","expected":true},
+  {"id":"date/timezone","reviewed_version":"v1.0","skip_reason":"当前移植仅支持 UTC，时区转换暂未实现"},
+  {"id":"date/name-only","location":"local_port/date_test.mbt:22","reviewed_version":"v1.0"}
+]
