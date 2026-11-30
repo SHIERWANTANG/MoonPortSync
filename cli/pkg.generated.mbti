@@ -18,6 +18,7 @@ pub(all) struct Options {
   output : String?
   format : String
   fail_on_review : Bool
+  init_local : Bool
   help : Bool
   version : Bool
 }

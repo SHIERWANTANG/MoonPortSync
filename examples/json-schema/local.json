@@ -1,0 +1,8 @@
+[
+  {
+    "id": ["integer type matches integers", "a float with zero fractional part is an integer"],
+    "status": "pending",
+    "input": {"group":{"type":"integer"},"case":1.0},
+    "expected": true
+  }
+]

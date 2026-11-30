@@ -21,7 +21,7 @@ jobs:
       - name: Add MoonBit to PATH
         run: echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - name: Format
-        run: moon fmt --check . scripts/verify.mbtx scripts/refresh_reports.mbtx
+        run: moon fmt --check . scripts/verify.mbtx scripts/refresh_reports.mbtx scripts/import_schema_directory.mbtx
       - name: Check
         run: moon check --deny-warn
       - name: JavaScript tests

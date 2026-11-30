@@ -1,5 +1,6 @@
 {
   "name": "JSON Schema draft7 · historical type tests",
+  "local": "local.json",
   "old": {"file":"old.json","version":"240fbf6db667a1a3716aa6c0235b14a298d8c454"},
   "new": {"file":"new.json","version":"71f55b36be0d404804023b433f745e46af07b1ae"},
   "extract": {

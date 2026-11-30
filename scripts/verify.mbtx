@@ -118,7 +118,10 @@ async fn main {
     fail("Real JSON Patch change was not identified")
   }
   assert_eq(diagnostics.length(), 18)
-  for example in ["demo", "formatting", "json-schema", "json-patch"] {
+  for
+    example in [
+      "demo", "formatting", "json-schema", "json-patch", "structured", "json-schema-directory",
+    ] {
     let config = "examples/" + example + "/config.json"
     let report = cli(["--config", config], 0)
     assert_eq(
@@ -177,7 +180,7 @@ async fn main {
   ignore(cli(["--unknown"], 2))
   ignore(cli([], 2))
   assert_true(cli(["--help"], 0).stdout_text().contains("--fail-on-review"))
-  assert_true(cli(["--version"], 0).stdout_text().contains("0.1.0"))
+  assert_true(cli(["--version"], 0).stdout_text().contains("0.2.0"))
   @fs.write_text("_build/verification/invalid.json", "{invalid json")
   let invalid = cli(["--config", "_build/verification/invalid.json"], 2)
   assert_true(invalid.stdout_text() == "")
@@ -197,6 +200,133 @@ async fn main {
   )
   assert_eq(elsewhere.exit_code, 0)
   assert_true(@json.parse(elsewhere.stdout_text()) is { "changes": [], .. })
+  let directory = cli(
+    [
+      "--config", "examples/json-schema-directory/config.json", "--format", "json",
+      "--fail-on-review",
+    ],
+    1,
+  )
+  guard @json.parse(directory.stdout_text())
+    is {
+      "old_count": 882,
+      "new_count": 882,
+      "unchanged": 877,
+      "changes": Array(directory_changes),
+      "candidates": [],
+      "diagnostics": Array(directory_diagnostics),
+      ..
+    } else {
+    fail("Unexpected full directory result")
+  }
+  assert_eq(directory_changes.length(), 2)
+  assert_eq(directory_diagnostics.length(), 4)
+  assert_true(
+    directory_changes.any(c => {
+      c is { "kind": "added", "local_status": "pending", .. }
+    }),
+  )
+  assert_true(
+    directory_changes.any(c => {
+      c is { "kind": "removed", "local_status": "removal_confirmed", .. }
+    }),
+  )
+  // A report must not overwrite an existing member or contaminate a snapshot
+  // with a new JSON file that would be re-read on the next run.
+  let protected_text = @fs.read_text("examples/structured/new/basic.json")
+  ignore(
+    cli(
+      [
+        "--config", "examples/structured/config.json", "--output", "examples/structured/new/basic.json",
+      ],
+      2,
+    ),
+  )
+  ignore(
+    cli(
+      [
+        "--config", "examples/structured/config.json", "--output", "examples/structured/new/report.json",
+      ],
+      2,
+    ),
+  )
+  assert_eq(@fs.read_text("examples/structured/new/basic.json"), protected_text)
+  assert_false(@fs.exists("examples/structured/new/report.json"))
+  let initialized = cli(
+    ["--config", "examples/structured/config.json", "--init-local"],
+    0,
+  )
+  guard @json.parse(initialized.stdout_text()) is Array(initial_records) else {
+    fail("Invalid local template")
+  }
+  assert_eq(initial_records.length(), 4)
+  assert_true(initial_records.all(r => r is { "status": "pending", .. }))
+  ignore(
+    cli(
+      ["--config", "examples/json-schema-directory/config.json", "--init-local"],
+      2,
+    ),
+  )
+  ignore(
+    cli(
+      [
+        "--config", "examples/structured/config.json", "--init-local", "--fail-on-review",
+      ],
+      2,
+    ),
+  )
+  // Exercise the acknowledgement lifecycle through the real executable.
+  @fs.write_text(
+    "_build/verification/old.json", "[{\"id\":\"a\",\"input\":1,\"expected\":true}]",
+  )
+  @fs.write_text(
+    "_build/verification/new.json", "[{\"id\":\"a\",\"input\":2,\"expected\":false}]",
+  )
+  @fs.write_text(
+    "_build/verification/config.json", "{\"name\":\"lifecycle\",\"old\":{\"file\":\"old.json\",\"version\":\"v1\"},\"new\":{\"file\":\"new.json\",\"version\":\"v2\"},\"local\":\"local.json\",\"extract\":{\"cases\":\"/*\"}}",
+  )
+  for
+    (status, version, expected_exit) in [
+      ("pending", "v2", 1),
+      ("ported", "v1", 1),
+      ("ported", "v2", 0),
+    ] {
+    @fs.write_text(
+      "_build/verification/local.json",
+      "[{\"id\":\"a\",\"status\":\"" +
+      status +
+      "\",\"location\":\"a_test.mbt:1\",\"reviewed_version\":\"" +
+      version +
+      "\",\"input\":2,\"expected\":false}]",
+    )
+    let result = cli(
+      [
+        "--config", "_build/verification/config.json", "--format", "json", "--fail-on-review",
+      ],
+      expected_exit,
+    )
+    assert_true(
+      @json.parse(result.stdout_text())
+      is { "changes": [{ "kind": "input_and_expected_changed", .. }], .. },
+    )
+  }
+  @fs.write_text(
+    "_build/verification/new.json", "[{\"input\":2,\"expected\":false}]",
+  )
+  let uncertain = cli(
+    [
+      "--config", "_build/verification/config.json", "--format", "json", "--fail-on-review",
+    ],
+    1,
+  )
+  assert_true(
+    @json.parse(uncertain.stdout_text())
+    is {
+      "changes": [],
+      "candidates": [{ "kind": "candidate_removed", .. }],
+      ..
+    },
+  )
   println(
     "End-to-end verification passed: fixtures, golden reports, JSON, UTF-8, paths, overwrite protection, and exit codes 0/1/2.",
   )

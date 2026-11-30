@@ -6,7 +6,7 @@ fn execute(args : Array[String]) -> Int32 raise {
     return 0
   }
   if options.version {
-    println("MoonPortSync 0.1.0")
+    println("MoonPortSync 0.2.0")
     return 0
   }
   let config_path = options.config.unwrap()
@@ -17,6 +17,8 @@ fn execute(args : Array[String]) -> Int32 raise {
   let old_path = resolve_input(config_path, config.old.file)
   let new_path = resolve_input(config_path, config.new.file)
   let protected_paths = [config_path, old_path, new_path]
+  let old_files = read_snapshot(old_path, protected_paths)
+  let new_files = read_snapshot(new_path, protected_paths)
   let mapping_text = match config.mapping_file {
     Some(path) => {
       let resolved = resolve_input(config_path, path)
@@ -26,19 +28,24 @@ fn execute(args : Array[String]) -> Int32 raise {
     None => "[]"
   }
   if options.output is Some(output) {
+    if output_in_snapshot(output, old_path) ||
+      output_in_snapshot(output, new_path) {
+      raise @sync.Invalid(
+        "Output would overwrite or contaminate a snapshot directory: " + output,
+      )
+    }
     for path in protected_paths {
       if same_file(output, path) {
         raise @sync.Invalid("Output would overwrite an input: " + path)
       }
     }
   }
-  let report = @sync.compare_texts(
-    read(old_path),
-    read(new_path),
-    mapping_text,
-    config_text,
+  let report = @sync.compare_files(
+    old_files, new_files, mapping_text, config_text,
   )
-  let rendered = if options.format == "json" {
+  let rendered = if options.init_local {
+    @sync.local_template(new_files, config_text)
+  } else if options.format == "json" {
     report.to_json_string()
   } else {
     report.to_markdown()

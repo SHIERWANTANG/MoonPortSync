@@ -6,7 +6,24 @@ fn mapping_status(
   new_version : String,
 ) -> String {
   guard record is Some(record) else { return "unmapped" }
+  if record.status == Some("pending") {
+    return "pending"
+  }
+  if record.status == Some("removed") {
+    if after is None && record.reviewed_version == Some(new_version) {
+      return "removal_confirmed"
+    }
+    return "removal_unreviewed"
+  }
   if record.skip_reason is Some(_) {
+    if after is Some(c) &&
+      record.status == Some("skipped") &&
+      record.reviewed_version == Some(new_version) &&
+      record.input.map(canonical) == Some(canonical(c.input)) &&
+      record.expected.map(canonical) == Some(canonical(c.expected)) &&
+      record.content.map(canonical) == Some(canonical(c.content)) {
+      return "skip_confirmed"
+    }
     if changed {
       return "skip_invalidated"
     }
@@ -20,6 +37,12 @@ fn mapping_status(
   if record.reviewed_version != Some(new_version) {
     return "version_unreviewed"
   }
+  if record.status == Some("ported") {
+    if record.input.map(canonical) != Some(canonical(after.input)) {
+      return "input_unreviewed"
+    }
+    return "ported_confirmed"
+  }
   "record_matches"
 }
 
@@ -31,20 +54,32 @@ pub fn compare_texts(
   mapping_text : String,
   config_text : String,
 ) -> Report raise {
+  compare_files(
+    [{ name: "", text: old_text, }],
+    [{ name: "", text: new_text, }],
+    mapping_text,
+    config_text,
+  )
+}
+
+///|
+/// Compare ordered-by-name bundles; member names must be unique within each side.
+/// `$file` can be included in identity fields to scope IDs to relative filenames.
+pub fn compare_files(
+  old_files : Array[SnapshotFile],
+  new_files : Array[SnapshotFile],
+  mapping_text : String,
+  config_text : String,
+) -> Report raise {
   let config = parse_config(config_text)
   let diagnostics : Array[Diagnostic] = []
-  let before = extract_snapshot(
-    old_text,
+  let before = extract_bundle(
+    old_files,
     config.old,
     config.extract,
     diagnostics,
   )
-  let after = extract_snapshot(
-    new_text,
-    config.new,
-    config.extract,
-    diagnostics,
-  )
+  let after = extract_bundle(new_files, config.new, config.extract, diagnostics)
   let mappings : Map[String, LocalRecord] = Map([])
   let duplicate_mappings : Map[String, Bool] = Map([])
   let mapping_locations : Map[String, Array[String]] = Map([])
@@ -83,6 +118,7 @@ pub fn compare_texts(
   let ids = union.keys().to_array()
   ids.sort_by(lexical_compare)
   let changes : Array[Change] = []
+  let candidates : Array[Change] = []
   let mut unchanged = 0
   for id in ids {
     if before.blocked.contains(id) || after.blocked.contains(id) {
@@ -103,31 +139,26 @@ pub fn compare_texts(
       }
       (None, Some(_)) =>
         if before.incomplete {
-          "pairing_uncertain"
+          "candidate_added"
         } else {
           "added"
         }
       (Some(_), None) =>
         if after.incomplete {
-          "pairing_uncertain"
+          "candidate_removed"
         } else {
           "removed"
         }
       (None, None) => continue
     }
-    if kind == "pairing_uncertain" {
-      let locations : Array[String] = []
-      if old is Some(c) {
-        locations.push(c.location)
-      }
-      if new is Some(c) {
-        locations.push(c.location)
-      }
-      diagnostics.push({
-        code: "pairing_uncertain",
-        message: "Missing IDs prevent reliable addition/removal classification for " +
+    if kind == "candidate_added" || kind == "candidate_removed" {
+      candidates.push({
         id,
-        locations,
+        kind,
+        old,
+        new,
+        mapping: None,
+        local_status: "pairing_uncertain",
       })
       continue
     }
@@ -139,8 +170,10 @@ pub fn compare_texts(
     if kind == "unchanged" {
       unchanged += 1
       if mapping is Some(record) {
+        let status = mapping_status(mapping, new, false, config.new.version)
         if record.skip_reason is Some(reason) &&
-          before.contents.get(id) != after.contents.get(id) {
+          before.contents.get(id) != after.contents.get(id) &&
+          status != "skip_confirmed" {
           diagnostics.push({
             code: "skip_content_changed",
             message: "Skipped case metadata changed: " +
@@ -150,7 +183,6 @@ pub fn compare_texts(
             locations: [old.unwrap().location, new.unwrap().location],
           })
         }
-        let status = mapping_status(mapping, new, false, config.new.version)
         if status == "stale_expectation" {
           diagnostics.push({
             code: "local_mismatch",
@@ -166,6 +198,17 @@ pub fn compare_texts(
             config.new.version +
             ": " +
             id,
+            locations: [record.location.unwrap_or("local")],
+          })
+        }
+        if status == "pending" ||
+          status == "input_unreviewed" ||
+          status == "removal_unreviewed" ||
+          (record.status == Some("ported") && status == "expectation_unknown") ||
+          (record.status == Some("skipped") && status != "skip_confirmed") {
+          diagnostics.push({
+            code: "local_unconfirmed",
+            message: "Local state needs review: " + id + " (" + status + ")",
             locations: [record.location.unwrap_or("local")],
           })
         }
@@ -200,7 +243,7 @@ pub fn compare_texts(
     }
   }
   {
-    schema_version: "1",
+    schema_version: "2",
     name: config.name,
     old: config.old,
     new: config.new,
@@ -208,6 +251,7 @@ pub fn compare_texts(
     new_count: after.count,
     unchanged,
     changes,
+    candidates,
     diagnostics,
   }
 }

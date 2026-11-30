@@ -8,7 +8,11 @@ import {
 // Values
 pub fn canonical_json(String) -> String raise
 
+pub fn compare_files(Array[SnapshotFile], Array[SnapshotFile], String, String) -> Report raise
+
 pub fn compare_texts(String, String, String, String) -> Report raise
+
+pub fn local_template(Array[SnapshotFile], String) -> String raise
 
 pub fn parse_config(String) -> Config raise
 
@@ -25,6 +29,7 @@ pub(all) struct Case {
   input : @json.Json
   expected : @json.Json
   location : String
+  content : @json.Json
 }
 
 #derive(@json.ToJson)
@@ -71,6 +76,9 @@ pub(all) struct LocalRecord {
   reviewed_version : String?
   expected : @json.Json?
   skip_reason : String?
+  status : String?
+  input : @json.Json?
+  content : @json.Json?
 }
 
 #derive(@json.ToJson)
@@ -83,11 +91,17 @@ pub(all) struct Report {
   new_count : Int32
   unchanged : Int32
   changes : Array[Change]
+  candidates : Array[Change]
   diagnostics : Array[Diagnostic]
 }
 pub fn Report::needs_review(Self) -> Bool
 pub fn Report::to_json_string(Self) -> String
 pub fn Report::to_markdown(Self) -> String
+
+pub(all) struct SnapshotFile {
+  name : String
+  text : String
+}
 
 #derive(@json.ToJson)
 pub(all) struct Source {

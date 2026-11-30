@@ -1,0 +1,89 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn git(args : Array[String]) -> @process.ProcessResult {
+  let command = ["-C", ".repos/json-schema"]
+  for arg in args {
+    command.push(arg)
+  }
+  let result = @process.run(
+    "git",
+    command,
+    stdout=Collect,
+    stderr=Collect,
+    no_console_window=true,
+  )
+  if result.exit_code != 0 {
+    fail(result.stderr_text())
+  }
+  result
+}
+
+///|
+async fn main {
+  let manifest : Array[Json] = []
+  for
+    (side, commit) in [
+      ("old", "240fbf6db667a1a3716aa6c0235b14a298d8c454"),
+      ("new", "71f55b36be0d404804023b433f745e46af07b1ae"),
+    ] {
+    let listed = git(["ls-tree", "-r", "--name-only", commit, "tests/draft7"])
+    let mut count = 0
+    for line in listed.stdout_text().split("\n") {
+      let upstream = line.trim().to_owned()
+      if !upstream.has_suffix(".json") {
+        continue
+      }
+      let name = upstream[13:].to_owned()
+      let output = "examples/json-schema-directory/" + side + "/" + name
+      let parts = output.split("/").map(s => s.to_owned()).to_array()
+      @fs.mkdir(
+        parts[:parts.length() - 1].to_owned().join("/"),
+        recursive=true,
+        allow_existing=true,
+      )
+      let blob = git(["show", commit + ":" + upstream])
+      @fs.write_binary(output, blob.stdout_binary())
+      let expected = git(["rev-parse", commit + ":" + upstream])
+        .stdout_text()
+        .trim()
+        .to_owned()
+      let actual = git([
+          "hash-object",
+          "../../examples/json-schema-directory/" + side + "/" + name,
+        ])
+        .stdout_text()
+        .trim()
+        .to_owned()
+      assert_eq(actual, expected)
+      manifest.push(
+        @json.to_json({
+          "path": output,
+          "commit": commit,
+          "upstream_path": upstream,
+          "git_blob_sha1": expected,
+        }),
+      )
+      count += 1
+    }
+    println(side + ": " + count.to_string() + " exact Git blobs")
+  }
+  @fs.write_text(
+    "examples/json-schema-directory/provenance.json",
+    @json.to_json({
+      "repository": Json::string(
+        "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+      ),
+      "license": Json::string("MIT; ../json-schema/LICENSE"),
+      "files": Json::array(manifest),
+    }).stringify(indent=2) +
+    "\n",
+  )
+}

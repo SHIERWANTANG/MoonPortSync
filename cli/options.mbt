@@ -15,6 +15,7 @@ pub(all) struct Options {
   output : String?
   format : String
   fail_on_review : Bool
+  init_local : Bool
   help : Bool
   version : Bool
 }
@@ -31,7 +32,8 @@ pub fn parse_args(args : Array[String]) -> Options raise {
       raise Usage("Duplicate option: " + arg)
     }
     match arg {
-      "--help" | "-h" | "--version" | "--fail-on-review" => flags[arg] = true
+      "--help" | "-h" | "--version" | "--fail-on-review" | "--init-local" =>
+        flags[arg] = true
       "--config" | "--output" | "--format" => {
         i += 1
         guard args.get(i) is Some(value) &&
@@ -47,6 +49,9 @@ pub fn parse_args(args : Array[String]) -> Options raise {
   }
   let help = flags.contains("--help") || flags.contains("-h")
   let version = flags.contains("--version")
+  if flags.contains("--init-local") && flags.contains("--fail-on-review") {
+    raise Usage("--init-local cannot be combined with --fail-on-review")
+  }
   if !help && !version && !values.contains("--config") {
     raise Usage("Required: --config <file>")
   }
@@ -59,6 +64,7 @@ pub fn parse_args(args : Array[String]) -> Options raise {
     output: values.get("--output"),
     format,
     fail_on_review: flags.contains("--fail-on-review"),
+    init_local: flags.contains("--init-local"),
     help,
     version,
   }
@@ -67,13 +73,14 @@ pub fn parse_args(args : Array[String]) -> Options raise {
 ///|
 pub fn usage() -> String {
   (
-    #|MoonPortSync 0.1.0 — upstream test drift with evidence
+    #|MoonPortSync 0.2.0 — upstream test drift with evidence
     #|
     #|Usage: moon run cmd/main -- --config <file> [options]
     #|  --config <file>       JSON config; input paths are relative to this file
     #|  --output <file>       Write report (relative to current directory)
     #|  --format markdown    Markdown (default) or json
-    #|  --fail-on-review     Exit 1 if changes or diagnostics need review
+    #|  --init-local         Emit pending local records as JSON; refuses extraction diagnostics
+    #|  --fail-on-review     Exit 1 if unresolved changes, candidates or diagnostics remain
     #|  --help, -h           Show help
     #|  --version            Show version
     #|

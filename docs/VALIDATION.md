@@ -1,19 +1,21 @@
 # 验证记录
 
-本地验收日期：2026-11-29。环境：Windows（含中文工作目录）、Node.js 24.19.0、moon 0.1.20261126 / moonc v1.0.0-rc1+3c0520448。未运行远端 GitHub Actions，不将待运行的 CI 算作已通过。
+本地验收日期：2026-11-30。环境：Windows（含中文工作目录）、Node.js 24.19.0、moon 0.1.20261126 / moonc v1.0.0-rc1+3c0520448。未运行远端 GitHub Actions，不将待运行的 CI 算作已通过。
 
 ## 自动化验证
 
 | 检查 | 结果 |
 | --- | --- |
 | `moon check --deny-warn` | 通过，零警告 |
-| `moon test --deny-warn` | JS 目标 31/31 |
-| `moon test --target wasm --deny-warn` | Wasm 目标 31/31 |
+| `moon test --deny-warn` | JS 目标 45/45 |
+| `moon test --target wasm --deny-warn` | Wasm 目标 45/45 |
 | `scripts/verify.mbtx` | 真实 CLI 端到端通过 |
 
-31 项中有 24 项核心/文档测试、3 项参数测试、4 项玩具移植测试。覆盖差异类型、JSON 等价、数组顺序、精确大整数、极大/极小指数、重复键与 ID、缺失字段、JSON null、组合身份、JSON Pointer 转义、组级输入、跳过失效、本地映射歧义、孤立映射及 Markdown 注入字符。
+45 项中有 38 项核心/文档测试、3 项参数测试、4 项玩具移植测试。覆盖差异类型、精确数字、重复键与 ID、缺字段、JSON null、对象键/组键/文件身份与元组、分支隔离、跨文件身份冲突、pending/ported/skipped/removed 生命周期、跳过元数据确认、本地审计、模板安全、长值及 Markdown 转义。
 
-端到端脚本单独启动编译后的 Node 程序，断言退出码 0/1/2、机器可读 JSON、4 份完整 Markdown 报告与已保存结果一致，并检查帮助、版本、非法参数、缺文件、非法 JSON/UTF-8、输出父目录错误、覆盖输入保护、重复写报告和从不同执行目录解析配置相对路径。
+端到端脚本启动编译后的 Node 程序，断言退出码 0/1/2、机器可读 JSON、6 份完整 Markdown 报告与已保存结果一致；检查路径、UTF-8、覆盖输入保护、禁止污染快照目录、重复写报告、相对路径、pending 模板、拒绝歧义模板、状态确认后的门禁关闭及候选删除仍阻止门禁。
+
+Windows 上另行建立输入文件的 NTFS 硬链接，尝试将报告写到该别名；CLI 拒绝写入，输入前后 SHA-256 一致。该检查为本地手动命令验证，不冒充已在 Linux CI 运行。
 
 ## 独立对照真实提交
 
@@ -31,6 +33,23 @@
 
 ## 命中与误报边界
 
+### 完整 JSON Schema draft7 目录
+
+采用相同固定提交，读取全部 `tests/draft7`：旧版 57 个文件、新版 56 个，包含 optional/format 子目录；两边各 882 条原始记录。识别 optional/zeroTerminatedFloats.json 中 1 条删除和 type.json 中 1 条新增、877 个未变化身份。anyOf.json 中有两组重复身份，每版各 2 条诊断，合计 4 条；不按数组位置编造新 ID 来掩盖歧义。源数据由导入脚本逐个比较 Git blob hash，来源列表随示例交付。
+
+真实数据上的 local.json 是明确标注的演示记录：schema 新增保持 pending，目录中删除由维护者声明已处理，patch 原跳过理由失效。它们展示维护流程，不是声称已实现真实 JSON Schema/JSON Patch 移植库。自编 structured 示例另外验证对象组名、元组和嵌套目录，3 → 4 条记录、2 条变化、0 诊断。
+
 自编日期示例预先约定 6 条变更：新增 1、删除 1、输入改变 1、只改预期 2、输入与预期同时改变 1；工具全部命中，排版项未误报。独立排版对照为 0 变更、0 诊断。
+
+## 可选：重新导入完整目录数据
+
+正常演示和测试无需下载数据。需要独立核验原始 blob 时，可在项目根目录执行：
+
+```sh
+git clone https://github.com/json-schema-org/JSON-Schema-Test-Suite .repos/json-schema
+moon run --target wasm scripts/import_schema_directory.mbtx
+```
+
+若已有该克隆，直接运行第二条。脚本从固定提交导出完整目录，并逐个比对 `git hash-object` 和提交中的 blob ID，输出来源清单；不会修改上游克隆。克隆目录不进入源码包。
 
 真实提交的可比较变更与 Git diff 相符。这仅说明这两组样本上的结果，不是通用准确率评估。JSON Patch 的错误文本是被选择的预期字段，因此纯错误文案变化也会触发复核；是否构成实际语义改变由维护者判断。缺少稳定 ID、使用内容身份和缺字段会降低可确定配对的数量，这是显式诊断，不用全绿掩盖。

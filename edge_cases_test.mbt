@@ -89,8 +89,9 @@ test "missing identity makes apparent additions or removals uncertain" {
     ),
   )
   assert_eq(report.changes.length(), 0)
-  assert_eq(report.diagnostics.length(), 2)
-  assert_eq(report.diagnostics[1].code, "pairing_uncertain")
+  assert_eq(report.diagnostics.length(), 1)
+  assert_eq(report.candidates.length(), 1)
+  assert_eq(report.candidates[0].kind, "candidate_removed")
 }
 
 ///|
@@ -219,11 +220,9 @@ test "selectors reject missing branches instead of reporting mass deletion" {
   } noraise {
     report => assert_eq(report.changes.length(), 0)
   }
-  try run("[]", "null") catch {
-    _ => ()
-  } noraise {
-    _ => fail("wildcard on null must fail")
-  }
+  let report = run("[]", "null")
+  assert_eq(report.diagnostics[0].code, "selector_missing")
+  assert_true(report.needs_review())
 }
 
 ///|

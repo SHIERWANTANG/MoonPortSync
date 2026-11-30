@@ -34,7 +34,9 @@ moon run cmd/main -- --config examples/formatting/config.json --fail-on-review
 
 ## 2:50–3:00 收尾
 
-展示 JS/Wasm 测试通过和端到端验收输出。提供 README 与公开仓库链接（发布后填写），说明下一步会根据实际移植项目反馈补多文件支持。
+展示 JS/Wasm 各 45 项测试与端到端验收。可补充打开 `examples/json-schema-directory/report.md`：完整历史目录每版 882 条记录，仍保留重复身份诊断。提供 README 与公开仓库链接（发布后填写）。
+
+加长演示可运行 `--config examples/structured/config.json --init-local --output local.pending.json`，展示预填内容仍为 pending。解释只有实际核对输入、预期、测试位置和新版本后才可改为 ported；门禁通过后，报告仍保留上游变更。不要在台上把预填模板说成完成移植。
 
 可能被问到：
 

@@ -1,0 +1,9 @@
+[
+  {
+    "id": [{"foo": null}, [{"op":"add","path":"/foo","value":1}]],
+    "status": "skipped",
+    "skip_reason": "Demonstration mapping: local port assumes add cannot replace an existing field; recheck this reason",
+    "reviewed_version": "f4962be7813732a1fc06e01d17c316ac79226733",
+    "expected": {"/error":"'add' target already set"}
+  }
+]

@@ -1,0 +1,684 @@
+{
+  "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+  "license": "MIT; ../json-schema/LICENSE",
+  "files": [
+    {
+      "path": "examples/json-schema-directory/old/additionalItems.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/additionalItems.json",
+      "git_blob_sha1": "abecc578be3cf1d92f15ca93e4fd13dcac77d811"
+    },
+    {
+      "path": "examples/json-schema-directory/old/additionalProperties.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/additionalProperties.json",
+      "git_blob_sha1": "ffeac6b3814b15c6cab9c007f8ca31680fef5474"
+    },
+    {
+      "path": "examples/json-schema-directory/old/allOf.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/allOf.json",
+      "git_blob_sha1": "cff825167bba57fd9c367d4f454d9e40c0f6214e"
+    },
+    {
+      "path": "examples/json-schema-directory/old/anyOf.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/anyOf.json",
+      "git_blob_sha1": "b720afa8de3843f3c25463f1fc562210cead6801"
+    },
+    {
+      "path": "examples/json-schema-directory/old/boolean_schema.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/boolean_schema.json",
+      "git_blob_sha1": "6d40f23f2622cc8accf0e1ed28e95f1f65365f22"
+    },
+    {
+      "path": "examples/json-schema-directory/old/const.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/const.json",
+      "git_blob_sha1": "1a55235564a3446bc2b39916669fd4e3d7cf2b0b"
+    },
+    {
+      "path": "examples/json-schema-directory/old/contains.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/contains.json",
+      "git_blob_sha1": "67ecbd991ae07797dab231d78f4702507b1159d0"
+    },
+    {
+      "path": "examples/json-schema-directory/old/default.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/default.json",
+      "git_blob_sha1": "17629779fbeabea738a101fba2b305990e096466"
+    },
+    {
+      "path": "examples/json-schema-directory/old/definitions.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/definitions.json",
+      "git_blob_sha1": "436040650a37507be1bf063fba01852d35e2c76a"
+    },
+    {
+      "path": "examples/json-schema-directory/old/dependencies.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/dependencies.json",
+      "git_blob_sha1": "a5e54282cccd8ac790165be6d0a539e6902a852d"
+    },
+    {
+      "path": "examples/json-schema-directory/old/enum.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/enum.json",
+      "git_blob_sha1": "0191b550677e4ffb169763a590a48cd24e276fcc"
+    },
+    {
+      "path": "examples/json-schema-directory/old/exclusiveMaximum.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/exclusiveMaximum.json",
+      "git_blob_sha1": "dc3cd709d31dfa96cec7cba091b31c3c6cbfa4b0"
+    },
+    {
+      "path": "examples/json-schema-directory/old/exclusiveMinimum.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/exclusiveMinimum.json",
+      "git_blob_sha1": "b38d7ecec63083a2429d60bd4c6dbc9e1c420725"
+    },
+    {
+      "path": "examples/json-schema-directory/old/format.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/format.json",
+      "git_blob_sha1": "93305f5cd1a99bf0cd19ffb501ab66f7fe0314b8"
+    },
+    {
+      "path": "examples/json-schema-directory/old/if-then-else.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/if-then-else.json",
+      "git_blob_sha1": "be7328163d4b2ddf579efac25f7c3cf0238ab54a"
+    },
+    {
+      "path": "examples/json-schema-directory/old/items.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/items.json",
+      "git_blob_sha1": "67f11840a24d78abb45d8a8b8c0c09522d48eb83"
+    },
+    {
+      "path": "examples/json-schema-directory/old/maxItems.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/maxItems.json",
+      "git_blob_sha1": "3b53a6b371a7b6b45ed28dd8eb352703bd58bd0b"
+    },
+    {
+      "path": "examples/json-schema-directory/old/maxLength.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/maxLength.json",
+      "git_blob_sha1": "811d35b253c062fabc52a7ca2cf22946225e34a7"
+    },
+    {
+      "path": "examples/json-schema-directory/old/maxProperties.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/maxProperties.json",
+      "git_blob_sha1": "513731e4c8833fc804b94c065ce0041fb119251c"
+    },
+    {
+      "path": "examples/json-schema-directory/old/maximum.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/maximum.json",
+      "git_blob_sha1": "6844a39eee0900d0ce7833567a0843bc3be63e92"
+    },
+    {
+      "path": "examples/json-schema-directory/old/minItems.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/minItems.json",
+      "git_blob_sha1": "ed5118815ee933dabd490e6de54d103e59100f08"
+    },
+    {
+      "path": "examples/json-schema-directory/old/minLength.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/minLength.json",
+      "git_blob_sha1": "3f09158deef0a562dab603abda92e2a52806f357"
+    },
+    {
+      "path": "examples/json-schema-directory/old/minProperties.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/minProperties.json",
+      "git_blob_sha1": "49a0726e01cee6d7a73d0eb270e87e9fdc658880"
+    },
+    {
+      "path": "examples/json-schema-directory/old/minimum.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/minimum.json",
+      "git_blob_sha1": "21ae50e0ed7b155fdde7218cb96f965c02dd82fd"
+    },
+    {
+      "path": "examples/json-schema-directory/old/multipleOf.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/multipleOf.json",
+      "git_blob_sha1": "ca3b7618053f499c3f996e64ccd0efc4f15766a8"
+    },
+    {
+      "path": "examples/json-schema-directory/old/not.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/not.json",
+      "git_blob_sha1": "98de0eda8dd0f25b914c0594b87b79ba5ee8516c"
+    },
+    {
+      "path": "examples/json-schema-directory/old/oneOf.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/oneOf.json",
+      "git_blob_sha1": "eeb7ae866ad65a46167dc55be4f3dbbc3252bbae"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/bignum.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/bignum.json",
+      "git_blob_sha1": "fac275e21fe2a161d1e622e308ce2392bb1c1f30"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/content.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/content.json",
+      "git_blob_sha1": "3f5a7430b27d2391f47f580861bd90993b8c4412"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/ecmascript-regex.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/ecmascript-regex.json",
+      "git_blob_sha1": "106c33b4fc72e4abc0f255a7136c775f9f593993"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/date-time.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/date-time.json",
+      "git_blob_sha1": "dfccee6e676a87e3b4b30b92b47d636d547fcdf5"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/date.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/date.json",
+      "git_blob_sha1": "cd23baae3abcd58c9543c7f8b2f935a9391d92a7"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/email.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/email.json",
+      "git_blob_sha1": "c837c84bc15754524521d7aaf73ea79e0d64fd5a"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/hostname.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/hostname.json",
+      "git_blob_sha1": "d22e57db03f4887f297ee751856a56ab0cd58580"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/idn-email.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/idn-email.json",
+      "git_blob_sha1": "637409ea8ffd0c2c3602a8a73b50b92ee86b5881"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/idn-hostname.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/idn-hostname.json",
+      "git_blob_sha1": "3291820e6f20b3d35228a1c232764435f7893bac"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/ipv4.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/ipv4.json",
+      "git_blob_sha1": "661148a74d9c6d75fdbbcc3a7d27de1f0655b333"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/ipv6.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/ipv6.json",
+      "git_blob_sha1": "f67559b35df09cca6b165d826e58ab5b772fcf6a"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/iri-reference.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/iri-reference.json",
+      "git_blob_sha1": "1fd779c23c0b1e1fa035d1041a99fb613ac905c7"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/iri.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/iri.json",
+      "git_blob_sha1": "ed54094c01a5d6b4fbdfc6c3f8c56342f2ee340b"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/json-pointer.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/json-pointer.json",
+      "git_blob_sha1": "65c2f064f082fa0b537d2b5534e63ff59c5df8b7"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/regex.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/regex.json",
+      "git_blob_sha1": "d99d021ec02c638cf2e7b64a56b8e78744ad3168"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/relative-json-pointer.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/relative-json-pointer.json",
+      "git_blob_sha1": "17816c9eb3d186182b547b02c3919017f017c677"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/time.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/time.json",
+      "git_blob_sha1": "4ec8a01a3ee460a93679bc39a78e1b2dc32ff94a"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/uri-reference.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/uri-reference.json",
+      "git_blob_sha1": "e4c9eef63cf3c5a38ec50d3f9f1b15494fb8888b"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/uri-template.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/uri-template.json",
+      "git_blob_sha1": "33ab76ee739d0a4ca63d6735a1dbaae22734ca1e"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/format/uri.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/format/uri.json",
+      "git_blob_sha1": "25cc40c80a9a60e43db0ad6ee329ef2bdb6bf36d"
+    },
+    {
+      "path": "examples/json-schema-directory/old/optional/zeroTerminatedFloats.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/optional/zeroTerminatedFloats.json",
+      "git_blob_sha1": "1bcdf960363188278fc2799b1632f9ae756c5c15"
+    },
+    {
+      "path": "examples/json-schema-directory/old/pattern.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/pattern.json",
+      "git_blob_sha1": "3c7e04c0399cdeef757b6786e5878d5fb7808455"
+    },
+    {
+      "path": "examples/json-schema-directory/old/patternProperties.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/patternProperties.json",
+      "git_blob_sha1": "290cfc4e3696a54deaf7ee24d6a11163e24d1427"
+    },
+    {
+      "path": "examples/json-schema-directory/old/properties.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/properties.json",
+      "git_blob_sha1": "b86c18198289d6961c778b88444869ee05ee2a49"
+    },
+    {
+      "path": "examples/json-schema-directory/old/propertyNames.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/propertyNames.json",
+      "git_blob_sha1": "8423690d9037df24fe6ea52600ce3034f598422f"
+    },
+    {
+      "path": "examples/json-schema-directory/old/ref.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/ref.json",
+      "git_blob_sha1": "44b8ed22f166b49d6e5ed1e7517c302a5f9c155f"
+    },
+    {
+      "path": "examples/json-schema-directory/old/refRemote.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/refRemote.json",
+      "git_blob_sha1": "819d32678a4017fa2e45f2d87282bb8207112756"
+    },
+    {
+      "path": "examples/json-schema-directory/old/required.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/required.json",
+      "git_blob_sha1": "abf18f345941587de54b121f95e03b9850b1e515"
+    },
+    {
+      "path": "examples/json-schema-directory/old/type.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/type.json",
+      "git_blob_sha1": "ea33b1821f03b3e0dfc693eda26aa9bedfc83e3b"
+    },
+    {
+      "path": "examples/json-schema-directory/old/uniqueItems.json",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/uniqueItems.json",
+      "git_blob_sha1": "ea256a00caf215a978499ec376773506e6341460"
+    },
+    {
+      "path": "examples/json-schema-directory/new/additionalItems.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/additionalItems.json",
+      "git_blob_sha1": "abecc578be3cf1d92f15ca93e4fd13dcac77d811"
+    },
+    {
+      "path": "examples/json-schema-directory/new/additionalProperties.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/additionalProperties.json",
+      "git_blob_sha1": "ffeac6b3814b15c6cab9c007f8ca31680fef5474"
+    },
+    {
+      "path": "examples/json-schema-directory/new/allOf.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/allOf.json",
+      "git_blob_sha1": "cff825167bba57fd9c367d4f454d9e40c0f6214e"
+    },
+    {
+      "path": "examples/json-schema-directory/new/anyOf.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/anyOf.json",
+      "git_blob_sha1": "b720afa8de3843f3c25463f1fc562210cead6801"
+    },
+    {
+      "path": "examples/json-schema-directory/new/boolean_schema.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/boolean_schema.json",
+      "git_blob_sha1": "6d40f23f2622cc8accf0e1ed28e95f1f65365f22"
+    },
+    {
+      "path": "examples/json-schema-directory/new/const.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/const.json",
+      "git_blob_sha1": "1a55235564a3446bc2b39916669fd4e3d7cf2b0b"
+    },
+    {
+      "path": "examples/json-schema-directory/new/contains.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/contains.json",
+      "git_blob_sha1": "67ecbd991ae07797dab231d78f4702507b1159d0"
+    },
+    {
+      "path": "examples/json-schema-directory/new/default.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/default.json",
+      "git_blob_sha1": "17629779fbeabea738a101fba2b305990e096466"
+    },
+    {
+      "path": "examples/json-schema-directory/new/definitions.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/definitions.json",
+      "git_blob_sha1": "436040650a37507be1bf063fba01852d35e2c76a"
+    },
+    {
+      "path": "examples/json-schema-directory/new/dependencies.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/dependencies.json",
+      "git_blob_sha1": "a5e54282cccd8ac790165be6d0a539e6902a852d"
+    },
+    {
+      "path": "examples/json-schema-directory/new/enum.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/enum.json",
+      "git_blob_sha1": "0191b550677e4ffb169763a590a48cd24e276fcc"
+    },
+    {
+      "path": "examples/json-schema-directory/new/exclusiveMaximum.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/exclusiveMaximum.json",
+      "git_blob_sha1": "dc3cd709d31dfa96cec7cba091b31c3c6cbfa4b0"
+    },
+    {
+      "path": "examples/json-schema-directory/new/exclusiveMinimum.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/exclusiveMinimum.json",
+      "git_blob_sha1": "b38d7ecec63083a2429d60bd4c6dbc9e1c420725"
+    },
+    {
+      "path": "examples/json-schema-directory/new/format.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/format.json",
+      "git_blob_sha1": "93305f5cd1a99bf0cd19ffb501ab66f7fe0314b8"
+    },
+    {
+      "path": "examples/json-schema-directory/new/if-then-else.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/if-then-else.json",
+      "git_blob_sha1": "be7328163d4b2ddf579efac25f7c3cf0238ab54a"
+    },
+    {
+      "path": "examples/json-schema-directory/new/items.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/items.json",
+      "git_blob_sha1": "67f11840a24d78abb45d8a8b8c0c09522d48eb83"
+    },
+    {
+      "path": "examples/json-schema-directory/new/maxItems.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/maxItems.json",
+      "git_blob_sha1": "3b53a6b371a7b6b45ed28dd8eb352703bd58bd0b"
+    },
+    {
+      "path": "examples/json-schema-directory/new/maxLength.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/maxLength.json",
+      "git_blob_sha1": "811d35b253c062fabc52a7ca2cf22946225e34a7"
+    },
+    {
+      "path": "examples/json-schema-directory/new/maxProperties.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/maxProperties.json",
+      "git_blob_sha1": "513731e4c8833fc804b94c065ce0041fb119251c"
+    },
+    {
+      "path": "examples/json-schema-directory/new/maximum.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/maximum.json",
+      "git_blob_sha1": "6844a39eee0900d0ce7833567a0843bc3be63e92"
+    },
+    {
+      "path": "examples/json-schema-directory/new/minItems.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/minItems.json",
+      "git_blob_sha1": "ed5118815ee933dabd490e6de54d103e59100f08"
+    },
+    {
+      "path": "examples/json-schema-directory/new/minLength.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/minLength.json",
+      "git_blob_sha1": "3f09158deef0a562dab603abda92e2a52806f357"
+    },
+    {
+      "path": "examples/json-schema-directory/new/minProperties.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/minProperties.json",
+      "git_blob_sha1": "49a0726e01cee6d7a73d0eb270e87e9fdc658880"
+    },
+    {
+      "path": "examples/json-schema-directory/new/minimum.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/minimum.json",
+      "git_blob_sha1": "21ae50e0ed7b155fdde7218cb96f965c02dd82fd"
+    },
+    {
+      "path": "examples/json-schema-directory/new/multipleOf.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/multipleOf.json",
+      "git_blob_sha1": "ca3b7618053f499c3f996e64ccd0efc4f15766a8"
+    },
+    {
+      "path": "examples/json-schema-directory/new/not.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/not.json",
+      "git_blob_sha1": "98de0eda8dd0f25b914c0594b87b79ba5ee8516c"
+    },
+    {
+      "path": "examples/json-schema-directory/new/oneOf.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/oneOf.json",
+      "git_blob_sha1": "eeb7ae866ad65a46167dc55be4f3dbbc3252bbae"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/bignum.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/bignum.json",
+      "git_blob_sha1": "fac275e21fe2a161d1e622e308ce2392bb1c1f30"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/content.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/content.json",
+      "git_blob_sha1": "3f5a7430b27d2391f47f580861bd90993b8c4412"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/ecmascript-regex.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/ecmascript-regex.json",
+      "git_blob_sha1": "106c33b4fc72e4abc0f255a7136c775f9f593993"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/date-time.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/date-time.json",
+      "git_blob_sha1": "dfccee6e676a87e3b4b30b92b47d636d547fcdf5"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/date.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/date.json",
+      "git_blob_sha1": "cd23baae3abcd58c9543c7f8b2f935a9391d92a7"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/email.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/email.json",
+      "git_blob_sha1": "c837c84bc15754524521d7aaf73ea79e0d64fd5a"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/hostname.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/hostname.json",
+      "git_blob_sha1": "d22e57db03f4887f297ee751856a56ab0cd58580"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/idn-email.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/idn-email.json",
+      "git_blob_sha1": "637409ea8ffd0c2c3602a8a73b50b92ee86b5881"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/idn-hostname.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/idn-hostname.json",
+      "git_blob_sha1": "3291820e6f20b3d35228a1c232764435f7893bac"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/ipv4.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/ipv4.json",
+      "git_blob_sha1": "661148a74d9c6d75fdbbcc3a7d27de1f0655b333"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/ipv6.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/ipv6.json",
+      "git_blob_sha1": "f67559b35df09cca6b165d826e58ab5b772fcf6a"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/iri-reference.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/iri-reference.json",
+      "git_blob_sha1": "1fd779c23c0b1e1fa035d1041a99fb613ac905c7"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/iri.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/iri.json",
+      "git_blob_sha1": "ed54094c01a5d6b4fbdfc6c3f8c56342f2ee340b"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/json-pointer.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/json-pointer.json",
+      "git_blob_sha1": "65c2f064f082fa0b537d2b5534e63ff59c5df8b7"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/regex.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/regex.json",
+      "git_blob_sha1": "d99d021ec02c638cf2e7b64a56b8e78744ad3168"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/relative-json-pointer.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/relative-json-pointer.json",
+      "git_blob_sha1": "17816c9eb3d186182b547b02c3919017f017c677"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/time.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/time.json",
+      "git_blob_sha1": "4ec8a01a3ee460a93679bc39a78e1b2dc32ff94a"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/uri-reference.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/uri-reference.json",
+      "git_blob_sha1": "e4c9eef63cf3c5a38ec50d3f9f1b15494fb8888b"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/uri-template.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/uri-template.json",
+      "git_blob_sha1": "33ab76ee739d0a4ca63d6735a1dbaae22734ca1e"
+    },
+    {
+      "path": "examples/json-schema-directory/new/optional/format/uri.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/optional/format/uri.json",
+      "git_blob_sha1": "25cc40c80a9a60e43db0ad6ee329ef2bdb6bf36d"
+    },
+    {
+      "path": "examples/json-schema-directory/new/pattern.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/pattern.json",
+      "git_blob_sha1": "3c7e04c0399cdeef757b6786e5878d5fb7808455"
+    },
+    {
+      "path": "examples/json-schema-directory/new/patternProperties.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/patternProperties.json",
+      "git_blob_sha1": "290cfc4e3696a54deaf7ee24d6a11163e24d1427"
+    },
+    {
+      "path": "examples/json-schema-directory/new/properties.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/properties.json",
+      "git_blob_sha1": "b86c18198289d6961c778b88444869ee05ee2a49"
+    },
+    {
+      "path": "examples/json-schema-directory/new/propertyNames.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/propertyNames.json",
+      "git_blob_sha1": "8423690d9037df24fe6ea52600ce3034f598422f"
+    },
+    {
+      "path": "examples/json-schema-directory/new/ref.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/ref.json",
+      "git_blob_sha1": "44b8ed22f166b49d6e5ed1e7517c302a5f9c155f"
+    },
+    {
+      "path": "examples/json-schema-directory/new/refRemote.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/refRemote.json",
+      "git_blob_sha1": "819d32678a4017fa2e45f2d87282bb8207112756"
+    },
+    {
+      "path": "examples/json-schema-directory/new/required.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/required.json",
+      "git_blob_sha1": "abf18f345941587de54b121f95e03b9850b1e515"
+    },
+    {
+      "path": "examples/json-schema-directory/new/type.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/type.json",
+      "git_blob_sha1": "05e0808297fe95b37932ecc04da0a18e3751dbe8"
+    },
+    {
+      "path": "examples/json-schema-directory/new/uniqueItems.json",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/uniqueItems.json",
+      "git_blob_sha1": "ea256a00caf215a978499ec376773506e6341460"
+    }
+  ]
+}

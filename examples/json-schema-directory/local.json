@@ -1,0 +1,13 @@
+[
+  {
+    "id": ["type.json", "integer type matches integers", "a float with zero fractional part is an integer"],
+    "status": "pending",
+    "input": {"group":{"type":"integer"},"case":1.0},
+    "expected": true
+  },
+  {
+    "id": ["optional/zeroTerminatedFloats.json", "some languages do not distinguish between different types of numeric value", "a float without fractional part is an integer"],
+    "status": "removed",
+    "reviewed_version": "71f55b36be0d404804023b433f745e46af07b1ae"
+  }
+]

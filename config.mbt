@@ -35,7 +35,9 @@ fn string_list(
       items.map(item => {
         match item {
           String(s) => {
-            ignore(pointer_tokens(s))
+            if s != "$key" && s != "$group_key" && s != "$file" {
+              ignore(pointer_tokens(s))
+            }
             s
           }
           _ => raise Invalid("Expected JSON Pointer strings in " + key)
@@ -127,7 +129,10 @@ fn parse_locals(text : String) -> Array[LocalRecord] raise {
   items.map(value => {
     check_keys(
       value,
-      ["id", "location", "reviewed_version", "expected", "skip_reason"],
+      [
+        "id", "location", "reviewed_version", "expected", "skip_reason", "status",
+        "input", "content",
+      ],
       "local record",
     )
     let id = match field(value, "id") {
@@ -147,13 +152,34 @@ fn parse_locals(text : String) -> Array[LocalRecord] raise {
     }
     let location = optional_string(value, "location")
     let skip_reason = optional_string(value, "skip_reason")
-    if location is None && skip_reason is None {
+    let status = optional_string(value, "status")
+    if status is Some(s) &&
+      !["pending", "ported", "skipped", "removed"].contains(s) {
+      raise Invalid("Unknown local status: " + s)
+    }
+    if status == Some("skipped") && skip_reason is None {
+      raise Invalid("Skipped record requires skip_reason")
+    }
+    if (status == Some("ported") || status == Some("removed")) &&
+      skip_reason is Some(_) {
+      raise Invalid("Ported/removed record cannot also have skip_reason")
+    }
+    if status == Some("ported") && location is None {
+      raise Invalid("Ported record requires location")
+    }
+    if location is None &&
+      skip_reason is None &&
+      status != Some("pending") &&
+      status != Some("removed") {
       raise Invalid("Local record needs location or skip_reason")
     }
     {
       id,
       location,
       skip_reason,
+      status,
+      input: field(value, "input"),
+      content: field(value, "content"),
       reviewed_version: optional_string(value, "reviewed_version"),
       expected: field(value, "expected"),
     }

@@ -59,3 +59,68 @@ fn read(path : String) -> String raise {
   }
   result[1]
 }
+
+///|
+// Filesystem traversal only; selection, identities and comparison stay in MoonBit.
+extern "js" fn snapshot_files(path : String) -> FixedArray[String] =
+  #| path => {
+  #|   try {
+  #|     const fs = require('node:fs'), p = require('node:path');
+  #|     const root = fs.statSync(path);
+  #|     if (root.isFile()) return ['', ''];
+  #|     if (!root.isDirectory()) throw new Error('Snapshot must be a regular file or directory: ' + path);
+  #|     const names = []; let total = 0;
+  #|     const walk = (dir, prefix) => {
+  #|       for (const entry of fs.readdirSync(dir, {withFileTypes:true}).sort((a,b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
+  #|         const absolute = p.join(dir, entry.name), relative = prefix + entry.name;
+  #|         if (entry.isSymbolicLink()) throw new Error('Snapshot traversal refuses symbolic links: ' + absolute);
+  #|         if (entry.isDirectory()) walk(absolute, relative + '/');
+  #|         else if (entry.name.toLowerCase().endsWith('.json')) {
+  #|           if (!entry.isFile()) throw new Error('Snapshot member is not a regular file: ' + absolute);
+  #|           total += fs.statSync(absolute).size;
+  #|           names.push(relative);
+  #|           if (names.length > 4096 || total > 128 * 1024 * 1024) throw new Error('Snapshot exceeds 4096 JSON files or 128 MiB');
+  #|         }
+  #|       }
+  #|     };
+  #|     walk(path, ''); return ['', ...names];
+  #|   } catch (e) { return [String(e.message)]; }
+  #| }
+
+///|
+extern "js" fn output_in_snapshot(output : String, input : String) -> Bool =
+  #| (output, input) => {
+  #|   const fs = require('node:fs'), p = require('node:path');
+  #|   if (!fs.statSync(input).isDirectory()) return false;
+  #|   const resolve = raw => {
+  #|     let current = p.resolve(raw); const tail = [];
+  #|     while (!fs.existsSync(current)) {
+  #|       tail.unshift(p.basename(current)); const parent = p.dirname(current);
+  #|       if (parent === current) break; current = parent;
+  #|     }
+  #|     return p.resolve(fs.realpathSync(current), ...tail);
+  #|   };
+  #|   let root = resolve(input), target = resolve(output);
+  #|   if (process.platform === 'win32') { root = root.toLowerCase(); target = target.toLowerCase(); }
+  #|   const relative = p.relative(root, target);
+  #|   return relative === '' || (!relative.startsWith('..' + p.sep) && relative !== '..' && !p.isAbsolute(relative));
+  #| }
+
+///|
+fn read_snapshot(
+  path : String,
+  protected_paths : Array[String],
+) -> Array[@sync.SnapshotFile] raise {
+  let listed = snapshot_files(path)
+  if listed[0] != "" {
+    raise @sync.Invalid(listed[0])
+  }
+  let files : Array[@sync.SnapshotFile] = []
+  for i in 1..<listed.length() {
+    let name = listed[i]
+    let absolute = if name == "" { path } else { path + "/" + name }
+    protected_paths.push(absolute)
+    files.push({ name, text: read(absolute), })
+  }
+  files
+}

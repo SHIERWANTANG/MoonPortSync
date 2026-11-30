@@ -13,4 +13,6 @@ MoonPortSync 源码采用 MIT。示例中的第三方数据保留各自许可，
 
 原始项目：[JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite)、[JSON Patch Tests](https://github.com/json-patch/json-patch-tests)。每个文件的来源、完整提交和 SHA-256 见 [provenance.json](examples/provenance.json)。
 
+v0.2.0 新增 `examples/json-schema-directory/{old,new}`，分别为同一 JSON Schema 固定提交下完整 `tests/draft7` 目录的 57/56 个原始 JSON Git blob。MIT 许可见 [JSON Schema LICENSE](examples/json-schema/LICENSE)，每个文件的原始路径、提交、Git blob SHA-1 见 [目录来源记录](examples/json-schema-directory/provenance.json)。导入脚本逐个校验 blob hash；文件未筛选、未修复重复记录、未改动预期。`local.json` 为本项目自编演示映射，不属于上游数据，也不代表真实移植项目状态。
+
 演示与排版对照数据为本项目自编，用于展示工具行为，不冒充真实上游缺陷。运行库仅使用随 MoonBit 工具链提供的 `moonbitlang/core`，其许可为 Apache-2.0；Node.js 提供文件与进程宿主接口。

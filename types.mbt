@@ -45,6 +45,14 @@ pub(all) struct Case {
   input : Json
   expected : Json
   location : String
+  content : Json
+}
+
+///|
+/// A snapshot member. Use a stable relative name for directory members.
+pub(all) struct SnapshotFile {
+  name : String
+  text : String
 }
 
 ///|
@@ -55,6 +63,9 @@ pub(all) struct LocalRecord {
   reviewed_version : String?
   expected : Json?
   skip_reason : String?
+  status : String?
+  input : Json?
+  content : Json?
 }
 
 ///|
@@ -87,11 +98,21 @@ pub(all) struct Report {
   new_count : Int32
   unchanged : Int32
   changes : Array[Change]
+  candidates : Array[Change]
   diagnostics : Array[Diagnostic]
 }
 
 ///|
-/// True when the report contains changes or unresolved evidence.
+/// True when unresolved changes, uncertain pairings, or diagnostics remain.
 pub fn Report::needs_review(self : Report) -> Bool {
-  !self.changes.is_empty() || !self.diagnostics.is_empty()
+  self.changes.any(c => !resolved(c.local_status)) ||
+  !self.candidates.is_empty() ||
+  !self.diagnostics.is_empty()
+}
+
+///|
+fn resolved(status : String) -> Bool {
+  status == "ported_confirmed" ||
+  status == "skip_confirmed" ||
+  status == "removal_confirmed"
 }

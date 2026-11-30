@@ -143,40 +143,72 @@ fn at_pointer(value : Json, path : String) -> Json? raise {
 }
 
 ///|
+priv struct Selected {
+  value : Json
+  location : String
+  key : String?
+}
+
+///|
 fn select(
   value : Json,
   selector : String,
   location : String,
-) -> Array[(Json, String)] raise {
-  let mut nodes = [(value, location)]
+  diagnostics : Array[Diagnostic],
+  key~ : String? = None,
+) -> Array[Selected] raise {
+  let mut nodes : Array[Selected] = [{ value, location, key, }]
   for token in pointer_tokens(selector) {
-    let next : Array[(Json, String)] = []
-    for (node, path) in nodes {
+    let next : Array[Selected] = []
+    for selected in nodes {
+      let node = selected.value
+      let path = selected.location
       if token == "*" {
         match node {
           Array(items) =>
             for i, item in items {
-              next.push((item, path + "/" + i.to_string()))
+              next.push({
+                value: item,
+                location: path + "/" + i.to_string(),
+                key: None,
+              })
             }
           Object(obj) => {
             let keys = obj.keys().to_array()
             keys.sort_by(lexical_compare)
             for key in keys {
-              next.push((obj[key], path + "/" + pointer_escape(key)))
+              next.push({
+                value: obj[key],
+                location: path + "/" + pointer_escape(key),
+                key: Some(key),
+              })
             }
           }
           _ =>
-            raise Invalid(
-              "Selector wildcard requires an array/object at " + path,
-            )
+            diagnostics.push({
+              code: "selector_missing",
+              message: "Selector wildcard requires an array/object",
+              locations: [path],
+            })
         }
       } else {
         guard child(node, token) is Some(item) else {
-          raise Invalid(
-            "Selector does not exist at " + path + "/" + pointer_escape(token),
-          )
+          diagnostics.push({
+            code: "selector_missing",
+            message: "Selector branch is missing: " + selector,
+            locations: [path + "/" + pointer_escape(token)],
+          })
+          continue
         }
-        next.push((item, path + "/" + pointer_escape(token)))
+        let key = match node {
+          Object(_) => Some(token)
+          _ => None
+        }
+        next.push({
+          value: item,
+          location: path + "/" + pointer_escape(token),
+          key,
+        })
       }
     }
     nodes = next

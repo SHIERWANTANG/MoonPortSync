@@ -1,0 +1,10 @@
+{
+  "name": "Object keys + tuples + directory snapshots (synthetic)",
+  "old": {"file":"old","version":"v1"},
+  "new": {"file":"new","version":"v2"},
+  "extract": {
+    "groups":"/*", "cases":"/testcases/*",
+    "group_id":["$file","$key"], "id":["/0"],
+    "group_input":["/variables"], "input":["/0"], "expected":["/1"]
+  }
+}

@@ -6,6 +6,9 @@ test "parse full command" {
   assert_eq(opts.config, Some("fixture.json"))
   assert_eq(opts.format, "json")
   assert_true(opts.fail_on_review)
+  assert_true(
+    @cli.parse_args(["--config", "fixture.json", "--init-local"]).init_local,
+  )
 }
 
 ///|

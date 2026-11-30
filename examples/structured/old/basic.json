@@ -1,0 +1,1 @@
+{"Level 1":{"variables":{"x":"hello world"},"testcases":[["{x}","hello+world"],["{+x}","hello world"]]}}
