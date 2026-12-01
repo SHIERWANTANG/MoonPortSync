@@ -106,7 +106,7 @@ moon run --target wasm scripts/verify.mbtx
 
 当前两个目标均通过 **45 项测试**，包含 38 项核心/文档测试、3 项参数测试和 4 项玩具移植测试。端到端验收额外核对六份完整报告、882 条目录数据、路径、UTF-8、覆盖保护、候选清单和确认生命周期的退出码。所有自动化均为 `.mbtx`；当前工具链使用带 `----` 的脚本 import frontmatter。
 
-有意修改报告格式后运行 `moon run --target wasm scripts/refresh_reports.mbtx`，审查报告差异再验收。GitHub Actions 工作流已准备；远端结果需在创建并推送仓库后确认。
+有意修改报告格式后运行 `moon run --target wasm scripts/refresh_reports.mbtx`，审查报告差异再验收。远端格式检查、双目标测试和端到端验收的结果可在 [GitHub Actions](https://github.com/SHIERWANTANG/MoonPortSync/actions) 查看。
 
 ## 实现与参赛材料
 
