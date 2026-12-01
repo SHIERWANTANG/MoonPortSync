@@ -1,19 +1,19 @@
 # 验证记录
 
-本地验收日期：2026-11-30。环境：Windows（含中文工作目录）、Node.js 24.19.0、moon 0.1.20261126 / moonc v1.0.0-rc1+3c0520448。未运行远端 GitHub Actions，不将待运行的 CI 算作已通过。
+本轮本地验收于 2026-12-01 完成。操作系统为 Windows，项目位于中文路径。使用 Node.js 24.19.0、moon 0.1.20261126 和 moonc v1.0.0-rc1+3c0520448。按提交版本查看 Linux 上的运行结果，可打开 [GitHub Actions 记录](https://github.com/SHIERWANTANG/MoonPortSync/actions)。
 
 ## 自动化验证
 
 | 检查 | 结果 |
 | --- | --- |
 | `moon check --deny-warn` | 通过，零警告 |
-| `moon test --deny-warn` | JS 目标 45/45 |
-| `moon test --target wasm --deny-warn` | Wasm 目标 45/45 |
+| `moon test --deny-warn` | JS 目标 46/46 |
+| `moon test --target wasm --deny-warn` | Wasm 目标 46/46 |
 | `scripts/verify.mbtx` | 真实 CLI 端到端通过 |
 
-45 项中有 38 项核心/文档测试、3 项参数测试、4 项玩具移植测试。覆盖差异类型、精确数字、重复键与 ID、缺字段、JSON null、对象键/组键/文件身份与元组、分支隔离、跨文件身份冲突、pending/ported/skipped/removed 生命周期、跳过元数据确认、本地审计、模板安全、长值及 Markdown 转义。
+46 项中有 39 项核心/文档测试、3 项参数测试、4 项玩具移植测试。覆盖差异类型、精确数字、重复键与 ID、缺字段、JSON null、对象键/组键/文件身份与元组、分支隔离、跨文件身份冲突、pending/ported/skipped/removed 生命周期、跳过元数据确认、本地审计、模板安全、长值 Unicode 字符截断及 Markdown 转义。
 
-端到端脚本启动编译后的 Node 程序，断言退出码 0/1/2、机器可读 JSON、6 份完整 Markdown 报告与已保存结果一致；检查路径、UTF-8、覆盖输入保护、禁止污染快照目录、重复写报告、相对路径、pending 模板、拒绝歧义模板、状态确认后的门禁关闭及候选删除仍阻止门禁。
+端到端脚本启动编译后的 Node 程序，检查退出码 0/1/2、JSON 输出，并逐字比对 6 份已保存的 Markdown 报告。首次接入时只准备新版快照即可生成待核对清单。再次写入同一份本地记录会被拒绝。脚本也覆盖 UTF-8、相对路径、报告重复写入、快照目录保护，以及确认前后的退出码。
 
 Windows 上另行建立输入文件的 NTFS 硬链接，尝试将报告写到该别名；CLI 拒绝写入，输入前后 SHA-256 一致。该检查为本地手动命令验证，不冒充已在 Linux CI 运行。
 

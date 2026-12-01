@@ -1,45 +1,41 @@
-# 三分钟演示
+# 日期测试都通过了，为什么还要改？
 
-演示前在项目根目录执行 `moon run --target wasm scripts/verify.mbtx`。所有数据已经随项目提供，现场无需访问上游仓库。
+这个示例里有一个用 MoonBit 写的小日期解析器。它沿用了原项目 v1.0 的规则，允许月份和日期只写一位。现在要跟进 v1.1，看看哪条本地测试需要改。
 
-## 0:00–0:40 问题
+装好 MoonBit 工具链和 Node.js 22 或更新版本，在 MoonPortSync 仓库根目录运行下面两条命令。演示数据已经随仓库提供，也可以直接打开[完整报告](../examples/demo/report.md)。
 
-说明：“移植库测试全绿，不代表跟上了最新上游。我的工具跟踪的是用例证据变化。”
+## 先跑本地测试
 
 ```sh
 moon test examples/demo/local_port
 ```
 
-展示四项通过。这是保留旧行为的玩具日期解析器，明确说它是自编演示，而不是某个真实库的漏洞。
+4 项测试全部通过。打开第一条测试，可以看到它把 `2026-2-9` 传给解析器，并要求返回 `true`。这条测试通过，说明本地代码确实接受这个日期。[本地测试](../examples/demo/local_port/date_test.mbt#L4)
 
-## 0:40–1:30 发现差异
-
-```sh
-moon run cmd/main -- --config examples/demo/config.json --output report.md
-```
-
-打开 `report.md`，定位 `date/non-padded`：输入没有变，旧预期和本地预期都是 true，新预期是 false。再展示 `date/name-only`，解释没有本地预期时只能提示核对；展示 `date/timezone`，解释旧跳过理由需要重审。
-
-## 1:30–2:10 排除误报
+## 看新版对同一个日期有什么要求
 
 ```sh
-moon run cmd/main -- --config examples/formatting/config.json --fail-on-review
+moon run cmd/main -- --config examples/demo/config.json
 ```
 
-展示 0 变更、0 诊断。说明对象键顺序、排版与等值十进制写法不影响判断，数组顺序仍保留。可补充大整数精度问题由 MoonBit 规范化实现处理。
+报告第一条是 `date/non-padded`。同一个日期有三份记录可供对照。
 
-## 2:10–2:50 真实复用
+| 记录 | 对 `2026-2-9` 的要求 |
+| --- | --- |
+| 原项目 v1.0 | 接受（`true`） |
+| 原项目 v1.1 | 拒绝（`false`） |
+| 本地测试记录 | 接受（`true`），上次核对的是 v1.0 |
 
-打开 `examples/json-schema/report.md` 与 `examples/json-patch/report.md`。两套结构不同的数据使用同一实现，只更改配置。重点展示 JSON Patch 的真实历史修改，以及没有被静默忽略的 18 条缺字段诊断。它不是“自动证明移植正确”，而是为升级 PR 提供复核证据。
+测试能通过，是因为解析器和测试都沿用了旧规则。报告里的 `old.json#/0`、`new.json#/0` 指向两个版本的第一条用例。`local_port/date_test.mbt:4` 是维护者在本地清单里登记的测试位置。[旧版用例](../examples/demo/old.json) · [新版用例](../examples/demo/new.json) · [本地清单](../examples/demo/local.json)
 
-## 2:50–3:00 收尾
+## 维护者接下来做什么
 
-展示 JS/Wasm 各 45 项测试与端到端验收。打开目录示例报告，展示完整历史目录每版 882 条记录及重复身份诊断。评审可从仓库首页进入相同的示例和验收记录。[目录示例报告](../examples/json-schema-directory/report.md) · [项目 README](../README.md)
+要跟进 v1.1，就把这条测试改为要求拒绝 `2026-2-9`，再修改解析器，让本地测试通过。随后把清单中这条用例记为已移植（`ported`），填上实际测试位置、输入、预期 `false` 和已核对版本 `v1.1`。重跑比较，这条变化会保留，旁边的复选框会显示已完成。[已核对记录的写法](CONFIGURATION.md#本地清单)
 
-加长演示可运行 `--config examples/structured/config.json --init-local --output local.pending.json`，展示预填内容仍为 pending。解释只有实际核对输入、预期、测试位置和新版本后才可改为 ported；门禁通过后，报告仍保留上游变更。不要在台上把预填模板说成完成移植。
+演示报告共有 6 条变化。其中 `date/timezone` 先前因仅支持 UTC 而跳过，升级时需要重新判断这个理由是否仍成立。`date/name-only` 只登记了本地测试位置，要打开测试才能知道它断言了什么。
 
-可能被问到：
+## 有时间再看一个真实项目
 
-- **为什么不直接 diff？** 文本 diff 会显示排版噪声，难以核对本地映射和跳过理由。这里比较明确配置的输入与预期，并保留定位。
-- **没有稳定 ID 怎么办？** 配置显式组合身份；不可靠情况进入诊断。内容型 ID 的输入改变会变成新增/删除，已在文档披露。
-- **能保证所有断言已更新吗？** 不能。维护者记录与实际代码分开；工具输出待办，维护者还需检查并运行测试。
+JSON Patch 的历史测试里，有一条用例要把 `{"foo":null}` 中的 `foo` 设为 `1`。旧版预期报错，新版预期成功并得到 `{"foo":1}`。这条用例在两版文件里都是第 6 条。报告还列出 18 条提示，指向两个版本中按配置读不到所需字段的记录。[JSON Patch 报告](../examples/json-patch/report.md)
+
+如果想看哪些改动可以忽略，打开排版示例。它调整了缩进、对象字段顺序，还把 `1000` 写成 `1e3`，结果是 0 条行为变化。[排版示例报告](../examples/formatting/report.md)

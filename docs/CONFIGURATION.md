@@ -1,93 +1,120 @@
 # 配置参考
 
-配置和所有快照必须为 UTF-8 JSON。CLI 单文件上限 32 MiB；每个目录最多 4096 个 JSON 文件、合计 128 MiB。未知配置键、空必填项、无效 JSON、重复对象键、非法选择器语法或无法读写的路径退出 `2`。字段缺失、重复 ID、选择器分支缺失进入报告诊断；启用复核门禁时退出 `1`。
+## 第一次接入
+
+与[首页示例](../README.md)一样，把存放测试数据的 `my-port` 目录放在 MoonPortSync 仓库旁边。假设每份文件是一个 JSON 数组，每条用例都有 `id`、`input`、`expected` 三个字段。把新版数据保存为 `my-port/new.json`，下面的配置保存为 `my-port/config.json`。
+
+```json
+{
+  "name": "my-port",
+  "old": { "file": "old.json", "version": "v1" },
+  "new": { "file": "new.json", "version": "v2" },
+  "local": "local.json",
+  "extract": { "cases": "/*" }
+}
+```
+
+在 **MoonPortSync 仓库根目录**运行这条命令，生成第一份本地清单。
+
+```sh
+moon run cmd/main -- --config ../my-port/config.json --init-local --output ../my-port/local.json
+```
+
+这一步只读取配置和新版数据。`old` 的路径和版本仍须填写，旧文件可以稍后补上。工具会为每条新用例预填 ID、输入、预期和原始内容，状态统一为 `pending`。如果新版有重复 ID、缺字段等提取问题，先按报错修正数据或提取规则，再生成清单。
+
+把旧版数据放进 `my-port/old.json` 后，就能生成升级报告。
+
+```sh
+moon run cmd/main -- --config ../my-port/config.json --output ../my-port/report.md
+```
+
+打开 `my-port/report.md`，按用例 ID 找到自己的测试，核对后在 `local.json` 登记位置和结果，再运行一次比较。下一次升级时保留这份本地清单，更新配置里的新旧数据和版本即可。
+
+**两种相对路径容易混淆。** 配置里的 `"local": "local.json"` 指配置旁边的文件，这里是 `my-port/local.json`。`--config` 和 `--output` 则从运行命令的目录算起。不写 `--output` 时，结果直接显示在终端。第一次初始化可以写入配置指定但尚未创建的本地清单，再次写入同一份清单会被拒绝。
 
 ## 顶层字段
 
-| 字段 | 必填 | 含义 |
-| --- | --- | --- |
-| `name` | 是 | 项目或比较名称 |
-| `old` / `new` | 是 | `{ "file": "文件或目录路径", "version": "版本标识" }` |
-| `local` | 否 | 本地映射文件路径；省略等价于空数组 |
-| `extract` | 是 | 两版共用的提取规则 |
+| 字段 | 填写内容 |
+| --- | --- |
+| `name` | 显示在报告开头的名称 |
+| `old`、`new` | 各含 `file`（文件或目录）和 `version`（自填的版本标识，如标签或提交号） |
+| `local` | 可选，本地清单的文件路径。省略时按空清单比较 |
+| `extract` | 告诉工具怎么从两版 JSON 中找到用例，至少要填 `cases` |
 
-文件路径相对于配置目录解析。版本是维护者提供的证据标签，工具不会访问 Git 自动验证版本。报告里的文件名保留配置中的写法；JSON Pointer 使用数组下标定位，不报告推测的源代码行号。
-
-目录递归读取 `.json` 文件，按相对路径排序；不跟随目录内符号链接或 junction，遇到它们会报错。空目录表示空快照。输出不得位于任一快照目录内，即便目标尚不存在；也不得通过真实路径或硬链接覆盖输入。目录示例见 `examples/json-schema-directory`。目录名不自动成为 ID；需要文件隔离时显式在 `group_id` 或 `id` 中加入 `$file`。
+输入文件使用 UTF-8 JSON。单文件上限为 32 MiB。目录会递归读取所有 `.json`，每个目录快照最多 4096 个文件、合计 128 MiB，按相对路径排序。空目录算空快照。目录内遇到符号链接或 junction 会报错。输出应放在已有的父目录中、快照目录之外，配置和输入文件也受防覆盖保护，包括指向同一文件的硬链接。
 
 ## 提取规则
 
-| 字段 | 默认值 | 含义 |
+| 字段 | 默认值 | 在哪里找什么 |
 | --- | --- | --- |
-| `groups` | `""` | 组选择器；默认整个文档是一组 |
-| `cases` | 无，必须提供 | 在每组内选择用例 |
-| `group_id` | `[]` | 从组节点读取的 ID 组成部分 |
-| `id` | `["/id"]` | 从用例读取的 ID 组成部分 |
-| `group_input` | `[]` | 组级输入，例如 JSON Schema 的 `/schema` |
-| `input` | `["/input"]` | 用例级输入字段，所有配置字段必须存在 |
-| `expected` | `["/expected"]` | 预期字段；至少一个存在，允许 `null` |
+| `groups` | `""` | 找到用例分组，默认整个文档是一组 |
+| `cases` | 必填 | 在每组内找到用例，如 `/*` 选中数组每一项 |
+| `group_id`、`id` | `[]`、`["/id"]` | 依次从组和用例取值，合成用于配对的 ID |
+| `group_input`、`input` | `[]`、`["/input"]` | 取出输入，列出的字段都要存在 |
+| `expected` | `["/expected"]` | 取出预期，至少一个字段存在，值可以是 `null` |
 
-路径使用 JSON Pointer：空字符串表示当前节点，`/` 表示空键，`~1` 表示 `/`，`~0` 表示 `~`。数组索引为 `0`、`1` 等，不接受 `01`。`groups` 与 `cases` 额外支持完整路径段 `*`，遍历数组元素或对象值。字段路径不解释通配符。首版选择器不支持递归下降、谓词、字面量星号键和自动重命名匹配。
+**怎样写路径。** 路径使用 JSON Pointer。`/schema` 取对象中的 `schema`，`/0` 和 `/1` 分别取数组的前两项。空字符串取当前节点，`/` 取名为空的键，`~1` 和 `~0` 分别代表键名里的 `/` 和 `~`。数组下标从 0 开始，不能写成 `01`。`groups` 和 `cases` 里的完整路径段 `*` 遍历数组元素或对象值，如 `/tests/*`。这两个选择器不支持递归下降、谓词或选择名为 `*` 的单个对象键。其他字段路径里的星号按字面量读取。
 
-字段引用另支持 `$key`（当前所选节点的直接对象属性名）、`$group_key`（所选组节点的直接对象属性名）、`$file`（目录中相对文件名，分隔符 `/`）。数组节点没有 `$key`，不会把不稳定下标当成身份。单文件模式 `$file` 为空，不能作为 ID 部分。`/0`、`/1` 可读取元组；`examples/structured` 展示文件名 + 对象组名 + 元组第一项构成的结构化 ID。`groups/cases` 本身仍只接受选择器，不接受这些字段引用。
+**怎样跨版本找到同一条用例。** 优先选两版都稳定的 ID。如果不同文件都从 `case-1` 开始编号，可以写 `"id": ["$file", "/id"]`。`$file` 是目录内的相对文件名，分隔符为 `/`。单文件的 `$file` 为空，不能用作 ID。对象还可用 `$key` 取所选节点的直接键名，或用 `$group_key` 取所在组的键名。从数组里选出的元素没有对象键名。[对象分组、目录和元组示例](../examples/structured/config.json)
 
-选择器的某个分支缺失时保留 `selector_missing`，继续处理健康分支；受不完整提取影响的单边记录放入 `candidates`，不会被断言为新增/删除。当前不推断缺失记录属于哪个身份作用域，因此可能保守地把其他文件的单边记录也列为候选；清单和完整证据仍保留。
+ID 至少包含一个部分，每部分可以是任意 JSON 值，但必须存在且不能是空字符串。工具把各部分依次编码成数组，因此字符串 `"1"` 和数字 `1` 可区分。完整 ID 重复时会报告所在位置，暂停比较这个 ID。JSON Patch 示例用输入文档和操作组成 ID，可以追踪相同输入的预期变化。采用这种 ID 时，修改输入可能表现为删除和新增。[JSON Patch 配置](../examples/json-patch/config.json)
 
-ID 组成部分按 `group_id` 再 `id` 顺序编码成规范 JSON 数组，避免字符串拼接碰撞。每一部分可以是 JSON 值（包括对象、数组或 `null`），但必须存在，字符串不得为空。不同组可使用同名用例；完整组合重复时，该 ID 在两版间都停止自动比较。
+**本地清单里要填什么输入和预期。** 只选一个字段时使用原值。配置多个字段时，以路径为键保存所有存在的值。例如 `"expected": ["/expected", "/error"]` 会得到 `{"/error":"invalid input"}` 或带两个键的对象。错误文案变化也会触发比较。配置了 `group_input` 后，输入写成 `{"group": …, "case": …}`，其中 `case` 在 `input: []` 时省略。组和用例合起来必须至少有一个输入字段。
 
-只有一个字段时，输入/预期保留该字段的原始 JSON 值；配置多个字段时，以路径为键构成对象，缺失的可选预期字段省略。例如 `expected: ["/expected", "/error"]` 的提取结果可能是 `{"/error":"invalid input"}`。这是一组备选证据字段，不会自行将错误字符串转换成布尔结果。字段选择决定比较范围，错误消息的文字变化也会触发预期变化。
+## 本地清单
 
-存在 `group_input` 时，输入为 `{"group": 组级投影, "case": 用例级投影}`；若 `input: []`，省略 `case`。这样组级 schema 改变不会被忽略。`group_id + id`、`group_input + input`、`expected` 分别都不能为空。
-
-JSON Patch 示例用原始 `doc` 和 `patch` 作为内容型组合身份，以弥补历史数据缺少稳定名称的问题。这种配置能可靠识别相同输入的预期改变；输入改变会表现为新增/删除，而不是 `input_changed`。多个用例使用同一输入时会产生重复 ID 诊断。优先使用上游真正稳定的 ID。
-
-## 本地映射
+清单是 JSON 数组。如果已经按 v1.1 修好并运行过日期测试，可以像下面这样登记。实际使用时填写自己核对过的值和位置。
 
 ```json
 [
   {
     "id": "date/non-padded",
-    "location": "tests/date_test.mbt:12",
-    "reviewed_version": "v1",
-    "expected": true
-  },
-  {
-    "id": ["group A", "case B"],
-    "reviewed_version": "v1",
-    "skip_reason": "目前尚不支持此编码"
+    "status": "ported",
+    "location": "local_port/date_test.mbt:4",
+    "reviewed_version": "v1.1",
+    "input": "2026-2-9",
+    "expected": false
   }
 ]
 ```
 
-`id` 为字符串时，视为单个字符串 ID；为数组时，表示各组成部分。若上游 ID 自身是数组，需要再套一层数组。旧格式兼容：未填 `status` 时需提供 `location` 或 `skip_reason`，但不会清除变化的复核门禁。本地 `input/expected` 必须与提取后的形状一致，多字段需填写投影对象；明确的 `null` 与缺字段不同。
-
-`status` 可为 `pending`、`ported`、`skipped`、`removed`。未知值报错，避免拼写错误被接受。
-
-| 状态 | 清除该变化复核项的必要证据 |
+| `status` | 何时使用、需要填什么 |
 | --- | --- |
-| `pending` | 永不自动确认；允许无位置的占位记录 |
-| `ported` | 非空 `location`、`reviewed_version` 等于新版本、`input` 和 `expected` 均等于新上游 |
-| `skipped` | 非空 `skip_reason`、版本与输入/预期一致，且 `content` 等于新上游完整用例节点 |
-| `removed` | 上游确已删除、`reviewed_version` 等于新版本；表示维护者已处理本地去留 |
+| `pending` | 还没核对。预填的新版值可留作参考 |
+| `ported` | 已运行本地测试。填测试位置 `location`、新版 `reviewed_version`，并登记与新版一致的 `input` 和 `expected` |
+| `skipped` | 核对后仍决定跳过。填理由 `skip_reason`、新版版本号、与新版一致的输入和预期，并在 `content` 保存新版完整用例 |
+| `removed` | 上游已删除，已决定本地如何处理。填写新版版本号 |
 
-`ported/removed` 不允许同时填写 `skip_reason`。`content` 是原始用例节点，不包含 JSON Pointer 或未选择的组级元数据。跳过理由是否合理仍由维护者判断；工具核对声明与证据是否一致，不自动运行测试。
+`location` 由维护者填写。工具按原文显示这个位置。`reviewed_version` 必须和 `new.version` 的文本完全一致。`content` 指原始用例节点本身。`ported`、`removed` 不接受 `skip_reason`。
 
-实际检查并运行测试后，才能更新状态与版本。已确认项仍保留在 `changes`，Markdown 复选框标为已完成；`--fail-on-review` 只阻止未解决变化、候选配对及诊断。稳定用例仍审计预期、版本和显式状态。没有映射的未变化用例不主动报告覆盖缺口；本工具不是覆盖率审计器。
+字符串 ID 可简写为 `"date/non-padded"`，多个部分写为数组，如 `["group A", "case B"]`。如果上游 ID 值本身是数组，把它作为一个部分再包一层。缺字段和明确的 `null` 有区别，输入与预期应使用提取后的形状。
+
+旧清单可以省略 `status`，这时至少要填 `location` 或 `skip_reason`。升级后要把变化标为已确认，应改用上表中的显式状态。上游没有变化时，已有本地记录的预期、版本和显式状态也会接受检查。没有登记的未变化用例不会逐条出现在报告里。
+
+## 输出与退出码
+
+默认输出 Markdown。诊断排在前面，其后是已过期的本地预期、需要重新核对的跳过理由、其他待办及已确认的变化，最后列出暂时无法配对的用例。同等优先级按 ID 排序。每个变化最多展示 20 项字段差异，数组按下标比较。表格中的长值预览保留前 240 个 Unicode 码点，其余用省略号表示。完整输入和预期可在展开区域或 JSON 输出中查看。
+
+加 `--format json` 可获得 `schema_version: "2"` 的机器可读报告。消费 v1 格式的程序需要适配 `candidates` 和新的退出条件。报告包含旧、新快照信息及原始选中数 `old_count/new_count`，另有成功配对且行为未变的条数 `unchanged`。用例记录保留原始 `content`。可选字段缺省时省略，明确的 `null` 保留。报告不写入当前时间。
+
+| JSON 字段 | 如何解读 |
+| --- | --- |
+| `changes` | 确定的变化。类型为 `added`、`removed`、`input_changed`、`expected_changed` 或 `input_and_expected_changed`。已核对的变化仍保留 |
+| `candidates` | 一侧缺 ID 或选择器分支缺失时，另一侧单独出现的记录可能只是没配上。先处理原因，再判断它是否真的新增或删除。即使同一快照的其他文件完好，其中的单边记录也可能列在这里 |
+| `diagnostics` | 提取或本地清单的问题。按所列位置检查数据或配置。已知 ID 的用例缺少输入或预期，只阻止该 ID 自动配对 |
+
+变化的 `local_status` 中，`ported_confirmed`、`skip_confirmed`、`removal_confirmed` 表示这一条已核对。旧记录的 `record_matches` 仅表示预期和版本匹配。候选的 `kind` 为 `candidate_added` 或 `candidate_removed`，状态为 `pairing_uncertain`。常见诊断有 `missing_id`、`selector_missing`、`invalid_case`、`duplicate_id`、`duplicate_mapping`、`local_mismatch`、`review_version`、`orphan_mapping`、`local_unconfirmed` 和 `skip_content_changed`。
+
+在 CI 中，先用 `moon build --target js --release` 编译，再用 Node.js 直接运行入口。这样可以用退出码区分需要复核和命令出错。
 
 ```sh
-moon run cmd/main -- --config examples/structured/config.json --init-local --output local.pending.json
+node _build/js/release/build/cmd/main/main.js --config ../my-port/config.json --fail-on-review
 ```
 
-该命令从新快照生成 JSON 数组，预填 `id/input/expected/content`，所有状态为 `pending`，不伪造测试位置或已核对版本。存在提取诊断时拒绝生成不完整清单。不能与 `--fail-on-review` 同用；输出遵守同样的防覆盖规则，已有配置中的 `local` 也受保护。先生成新文件、核对，再把配置指向它。
+| 退出码 | 含义 |
+| --- | --- |
+| `0` | 命令完成。开启 `--fail-on-review` 时，表示没有未解决的复核项 |
+| `1` | 开启 `--fail-on-review` 后，仍有待核对变化、候选或诊断 |
+| `2` | 参数、配置、JSON 或文件读写出错。例如输入含重复对象键、输出试图覆盖输入，或初始化时无法提取完整清单 |
 
-## 输出契约
-
-JSON 输出 `schema_version: "2"`，包括 `old/new`、原始选中记录数 `old_count/new_count`、成功配对且行为未变的 `unchanged`、`changes`、`candidates` 与 `diagnostics`。每个用例额外保留原始 `content`，便于复核跳过记录。可选字段缺省时省略，明确的 JSON null 仍保留为 `null`。消费 v1 的程序需适配候选数组和门禁新语义。
-
-`changes[].kind`：`added`、`removed`、`input_changed`、`expected_changed`、`input_and_expected_changed`。
-
-`local_status` 在原状态基础上增加 `pending`、`input_unreviewed`、`ported_confirmed`、`skip_confirmed`、`removal_confirmed`、`removal_unreviewed`。只有三个 `*_confirmed` 状态可解除该变化的复核项；旧 `record_matches` 只表示预期和版本文字一致。这些是记录状态，不是测试运行结果。
-
-诊断包括 `missing_id`、`selector_missing`、`invalid_case`、`duplicate_id`、`duplicate_mapping`、`local_mismatch`、`review_version`、`orphan_mapping`、`local_unconfirmed` 和 `skip_content_changed`。`candidates[].kind` 为 `candidate_added/candidate_removed`，状态为 `pairing_uncertain`；不再为每个候选重复生成一条诊断。已知 ID 的缺字段记录仅阻止该 ID 配对。
-
-JSON 数组按 ID 的 UTF-16 字典序稳定排序。Markdown 优先列出诊断、过期预期/跳过失效，其次其他待办，已确认变化靠后，最后为候选；同风险按 ID 排序。字段摘要最多 20 项，数组按下标比较；长值表格预览截断至约 240 个 UTF-16 单元，完整输入/预期保存在可展开区域和 JSON 输出中。上游重排会改变证据指针，但不改变内容比较结果。输出不含当前时间。
+`--init-local` 和 `--fail-on-review` 分别用于生成清单和检查升级，不能一起使用。
