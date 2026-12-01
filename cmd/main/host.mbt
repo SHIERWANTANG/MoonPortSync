@@ -88,10 +88,14 @@ extern "js" fn snapshot_files(path : String) -> FixedArray[String] =
   #| }
 
 ///|
+extern "js" fn path_exists(path : String) -> Bool =
+  #| (path) => require('node:fs').existsSync(path)
+
+///|
 extern "js" fn output_in_snapshot(output : String, input : String) -> Bool =
   #| (output, input) => {
   #|   const fs = require('node:fs'), p = require('node:path');
-  #|   if (!fs.statSync(input).isDirectory()) return false;
+  #|   if (!fs.existsSync(input) || !fs.statSync(input).isDirectory()) return false;
   #|   const resolve = raw => {
   #|     let current = p.resolve(raw); const tail = [];
   #|     while (!fs.existsSync(current)) {

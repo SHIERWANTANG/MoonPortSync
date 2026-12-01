@@ -17,15 +17,25 @@ fn execute(args : Array[String]) -> Int32 raise {
   let old_path = resolve_input(config_path, config.old.file)
   let new_path = resolve_input(config_path, config.new.file)
   let protected_paths = [config_path, old_path, new_path]
-  let old_files = read_snapshot(old_path, protected_paths)
   let new_files = read_snapshot(new_path, protected_paths)
-  let mapping_text = match config.mapping_file {
-    Some(path) => {
-      let resolved = resolve_input(config_path, path)
-      protected_paths.push(resolved)
-      read(resolved)
+  let mapping_path = config.mapping_file.map(path => {
+    resolve_input(config_path, path)
+  })
+  let (old_files, mapping_text) = if options.init_local {
+    if mapping_path is Some(path) && path_exists(path) {
+      protected_paths.push(path)
     }
-    None => "[]"
+    ([], "[]")
+  } else {
+    let old_files = read_snapshot(old_path, protected_paths)
+    let mapping_text = match mapping_path {
+      Some(path) => {
+        protected_paths.push(path)
+        read(path)
+      }
+      None => "[]"
+    }
+    (old_files, mapping_text)
   }
   if options.output is Some(output) {
     if output_in_snapshot(output, old_path) ||
@@ -40,15 +50,18 @@ fn execute(args : Array[String]) -> Int32 raise {
       }
     }
   }
-  let report = @sync.compare_files(
-    old_files, new_files, mapping_text, config_text,
-  )
-  let rendered = if options.init_local {
-    @sync.local_template(new_files, config_text)
-  } else if options.format == "json" {
-    report.to_json_string()
+  let (rendered, should_fail) = if options.init_local {
+    (@sync.local_template(new_files, config_text), false)
   } else {
-    report.to_markdown()
+    let report = @sync.compare_files(
+      old_files, new_files, mapping_text, config_text,
+    )
+    let text = if options.format == "json" {
+      report.to_json_string()
+    } else {
+      report.to_markdown()
+    }
+    (text, options.fail_on_review && report.needs_review())
   }
   match options.output {
     Some(path) => {
@@ -60,7 +73,7 @@ fn execute(args : Array[String]) -> Int32 raise {
     }
     None => stdout(rendered)
   }
-  if options.fail_on_review && report.needs_review() {
+  if should_fail {
     1
   } else {
     0

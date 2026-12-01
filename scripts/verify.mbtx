@@ -275,6 +275,39 @@ async fn main {
       2,
     ),
   )
+  // Fresh project onboarding: --init-local works even before old/ or local.json exist,
+  // can write to the target local file when absent, and refuses to overwrite it once created.
+  if @fs.exists("_build/verification/fresh_local.json") {
+    @fs.remove("_build/verification/fresh_local.json")
+  }
+  @fs.write_text(
+    "_build/verification/fresh_new.json", "[{\"id\":\"c1\",\"input\":1,\"expected\":true}]",
+  )
+  @fs.write_text(
+    "_build/verification/fresh_config.json", "{\"name\":\"fresh\",\"old\":{\"file\":\"missing_old.json\",\"version\":\"v1\"},\"new\":{\"file\":\"fresh_new.json\",\"version\":\"v2\"},\"local\":\"fresh_local.json\",\"extract\":{\"cases\":\"/*\"}}",
+  )
+  ignore(
+    cli(
+      [
+        "--config", "_build/verification/fresh_config.json", "--init-local", "--output",
+        "_build/verification/fresh_local.json",
+      ],
+      0,
+    ),
+  )
+  assert_true(
+    @json.parse(@fs.read_text("_build/verification/fresh_local.json"))
+    is [{ "id": ["c1"], "status": "pending", .. }],
+  )
+  ignore(
+    cli(
+      [
+        "--config", "_build/verification/fresh_config.json", "--init-local", "--output",
+        "_build/verification/fresh_local.json",
+      ],
+      2,
+    ),
+  )
   // Exercise the acknowledgement lifecycle through the real executable.
   @fs.write_text(
     "_build/verification/old.json", "[{\"id\":\"a\",\"input\":1,\"expected\":true}]",

@@ -197,3 +197,24 @@ test "long report values retain escaped full evidence in expandable details" {
   assert_false(md.contains("<script>"))
   assert_true(report.to_json_string().contains(value))
 }
+
+///|
+test "cell truncation respects unicode scalar boundaries around surrogate pairs" {
+  // 238 x chars + leading quote = 239 code units; 𝄞 spans units 239..240.
+  let value = "x".repeat(238) + "𝄞tail"
+  let new = "[{\"id\":\"a\",\"input\":1,\"expected\":\"" + value + "\"}]"
+  let report = run("[{\"id\":\"a\",\"input\":1,\"expected\":true}]", new)
+  let md = report.to_markdown()
+  let expected_prefix = "\"" + "x".repeat(238) + "𝄞…"
+  assert_true(md.contains("<code>" + expected_prefix + "</code>"))
+  assert_true(md.contains("<details>"))
+  // The two JSON quotes plus 238 musical symbols fit exactly in the preview.
+  let exact = "𝄞".repeat(238)
+  let fits = run(
+    "[]",
+    "[{\"id\":\"a\",\"input\":1,\"expected\":\"" + exact + "\"}]",
+  )
+  let full = fits.to_markdown()
+  assert_true(full.contains("<code>\"" + exact + "\"</code>"))
+  assert_false(full.contains("<details>"))
+}

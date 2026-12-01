@@ -16,17 +16,17 @@ fn code(s : String) -> String {
 }
 
 ///|
-fn cell(value : Json?) -> String {
-  match value {
-    Some(v) => {
-      let text = v.stringify()
-      if text.length() > 240 {
-        code(text[:240].to_owned() + "…")
-      } else {
-        code(text)
-      }
-    }
-    None => "—"
+/// Return the escaped preview and whether it omits part of the value.
+fn cell(value : Json?) -> (String, Bool) {
+  guard value is Some(v) else { return ("—", false) }
+  let text = v.stringify()
+  let limit = 240
+  if text.length() > limit &&
+    text.offset_of_nth_char(limit) is Some(end) &&
+    end < text.length() {
+    (code(text[:end].to_owned() + "…"), true)
+  } else {
+    (code(text), false)
   }
 }
 
@@ -128,7 +128,9 @@ fn field_diff(
       _ => ()
     }
   }
-  rows.push("| " + code(path) + " | " + cell(old) + " | " + cell(new) + " |\n")
+  rows.push(
+    "| " + code(path) + " | " + cell(old).0 + " | " + cell(new).0 + " |\n",
+  )
 }
 
 ///|
@@ -202,11 +204,15 @@ pub fn Report::to_markdown(self : Report) -> String {
     let rows : Array[String] = []
     field_diff(old_input, new_input, "/input", rows, 0)
     field_diff(old_expected, new_expected, "/expected", rows, 0)
+    let (old_input_cell, old_input_cut) = cell(old_input)
+    let (new_input_cell, new_input_cut) = cell(new_input)
+    let (old_expected_cell, old_expected_cut) = cell(old_expected)
+    let (new_expected_cell, new_expected_cut) = cell(new_expected)
     out.write_string(
-      "| 输入 | " + cell(old_input) + " | " + cell(new_input) + " |\n",
+      "| 输入 | " + old_input_cell + " | " + new_input_cell + " |\n",
     )
     out.write_string(
-      "| 预期 | " + cell(old_expected) + " | " + cell(new_expected) + " |\n",
+      "| 预期 | " + old_expected_cell + " | " + new_expected_cell + " |\n",
     )
     out.write_string(
       "| 位置 | " +
@@ -222,9 +228,7 @@ pub fn Report::to_markdown(self : Report) -> String {
         "\n",
       )
     }
-    if [old_input, new_input, old_expected, new_expected].any(v => {
-        v.map(x => x.stringify().length() > 240).unwrap_or(false)
-      }) {
+    if old_input_cut || new_input_cut || old_expected_cut || new_expected_cut {
       out.write_string(
         "<details><summary>展开完整输入与预期</summary>\n\n",
       )
@@ -250,7 +254,7 @@ pub fn Report::to_markdown(self : Report) -> String {
         "；已核对版本：" +
         code(record.reviewed_version.unwrap_or("未记录")) +
         "；本地预期：" +
-        cell(record.expected) +
+        cell(record.expected).0 +
         "\n\n",
       )
       if record.skip_reason is Some(reason) {
