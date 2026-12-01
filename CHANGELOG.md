@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 2026-12-01
+
+- 首次接入时，提供新版 JSON 即可用 `--init-local` 生成待核对清单。配置里指定的本地记录一旦创建，再次初始化会阻止覆盖。
+- Markdown 预览按 Unicode 码点计数。超过 240 个码点才截断并提供完整输入与预期，乐符等字符在边界处也能完整显示。
+- 首页给出可直接复制的输入和命令。参赛材料附一页 PDF 和日期示例，源码下载、模块版本和命令行版本统一为 `0.2.1`。
+
 ## 0.2.0 — 2026-11-30
 
 - 新增目录快照、`compare_files`、`$file/$key/$group_key` 字段引用，继续支持标准 JSON Pointer 元组索引。
@@ -9,6 +15,8 @@
 - 输出禁止写入快照目录；保留真实路径/硬链接保护与临时文件替换。
 - 接入完整历史 JSON Schema draft7 目录，加入公开套件演示映射；45 项测试与六份报告端到端验证。
 - JSON 输出升级为 schema_version 2；详见配置参考中的迁移说明。
+
+当时的[项目设计](https://github.com/SHIERWANTANG/MoonPortSync/blob/v0.2.0/docs/PROJECT_BRIEF.md)、[实施计划](https://github.com/SHIERWANTANG/MoonPortSync/blob/v0.2.0/docs/IMPLEMENTATION_PLAN.md)和[互评记录](https://github.com/SHIERWANTANG/MoonPortSync/blob/v0.2.0/docs/REVIEW_RESPONSE.md)可在该标签中查看。
 
 ## 0.1.0 — 2026-11-29
 

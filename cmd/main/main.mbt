@@ -6,7 +6,7 @@ fn execute(args : Array[String]) -> Int32 raise {
     return 0
   }
   if options.version {
-    println("MoonPortSync 0.2.0")
+    println("MoonPortSync " + @cli.VERSION)
     return 0
   }
   let config_path = options.config.unwrap()

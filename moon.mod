@@ -1,6 +1,6 @@
 name = "moonportsync/moonportsync"
 
-version = "0.2.0"
+version = "0.2.1"
 
 readme = "README.md"
 
@@ -8,6 +8,6 @@ license = "MIT"
 
 keywords = [ "testing", "porting", "upstream", "json" ]
 
-description = "Trace upstream test drift with explicit local evidence"
+description = "Compare upstream JSON tests and find the MoonBit port tests that need review"
 
 preferred_target = "js"
