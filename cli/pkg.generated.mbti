@@ -2,6 +2,8 @@
 package "moonportsync/moonportsync/cli"
 
 // Values
+pub const VERSION : String = "0.2.1"
+
 pub fn parse_args(Array[String]) -> Options raise
 
 pub fn usage() -> String

@@ -179,8 +179,18 @@ async fn main {
   ignore(cli(["--config"], 2))
   ignore(cli(["--unknown"], 2))
   ignore(cli([], 2))
-  assert_true(cli(["--help"], 0).stdout_text().contains("--fail-on-review"))
-  assert_true(cli(["--version"], 0).stdout_text().contains("0.2.0"))
+  let version = cli(["--version"], 0).stdout_text().trim().to_owned()
+  guard version.strip_prefix("MoonPortSync ") is Some(number) else {
+    fail("Unexpected --version output: " + version)
+  }
+  assert_true(
+    @fs.read_text("moon.mod")
+    .split("\n")
+    .any(line => line.trim() == "version = \"" + number.to_owned() + "\""),
+  )
+  let help = cli(["--help"], 0).stdout_text()
+  assert_true(help.has_prefix(version + " "))
+  assert_true(help.contains("--fail-on-review"))
   @fs.write_text("_build/verification/invalid.json", "{invalid json")
   let invalid = cli(["--config", "_build/verification/invalid.json"], 2)
   assert_true(invalid.stdout_text() == "")

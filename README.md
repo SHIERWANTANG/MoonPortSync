@@ -14,10 +14,12 @@ MoonPortSync 读取原项目（上游）新旧两版的 JSON 测试数据，列�
 
 ## 跑一遍日期示例
 
-准备 Git、MoonBit 工具链和 Node.js 22 或以上版本。示例数据随仓库提供，拉取代码后即可运行。[安装 MoonBit](https://www.moonbitlang.com/download)
+准备 MoonBit 工具链和 Node.js 22 或以上版本。下载源码并解压，在包含 `moon.mod` 的目录打开终端即可运行，例子用到的数据都在压缩包里。[下载 v0.2.1 源码 ZIP](https://github.com/SHIERWANTANG/MoonPortSync/archive/refs/tags/v0.2.1.zip) · [安装 MoonBit](https://www.moonbitlang.com/download)
+
+也可以使用 Git 取得同一版本：
 
 ```sh
-git clone https://github.com/SHIERWANTANG/MoonPortSync.git
+git clone --branch v0.2.1 https://github.com/SHIERWANTANG/MoonPortSync.git
 cd MoonPortSync
 ```
 
@@ -92,4 +94,4 @@ node _build/js/release/build/cmd/main/main.js --config ../my-port/config.json --
 
 退出码 `0` 表示此次检查没有待办，`1` 表示还有变化要处理、用例配对待确认或记录要核查，`2` 表示配置、输入或文件读写出错。这个检查核对的是测试数据与维护记录。本地实现的实际表现仍由测试验证。
 
-[三分钟演示](docs/DEMO.md) · [一页参赛说明](docs/SUBMISSION.md) · [配置与 JSON 输出](docs/CONFIGURATION.md) · [实现原理](docs/ARCHITECTURE.md) · [开发与测试](CONTRIBUTING.md) · [GitHub Actions](https://github.com/SHIERWANTANG/MoonPortSync/actions) · [MIT 许可](LICENSE)
+[三分钟演示](docs/DEMO.md) · [一页参赛说明（PDF）](docs/MoonPortSync-brief.pdf) · [配置与 JSON 输出](docs/CONFIGURATION.md) · [实现原理](docs/ARCHITECTURE.md) · [开发与测试](CONTRIBUTING.md) · [GitHub Actions](https://github.com/SHIERWANTANG/MoonPortSync/actions) · [MIT 许可](LICENSE)

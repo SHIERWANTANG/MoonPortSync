@@ -1,6 +1,6 @@
 # MoonPortSync · 一页参赛说明
 
-**开发者工具 · MoonBit**　适用于把其他语言的库移植到 MoonBit、还要持续跟进原项目更新的维护者。
+**开发者工具 · MoonBit**　适用于把其他语言的库移植到 MoonBit、还要持续跟进原项目更新的维护者。[下载一页项目说明 PDF](MoonPortSync-brief.pdf)
 
 ## 本地测试都通过了，为什么还需要它？
 
