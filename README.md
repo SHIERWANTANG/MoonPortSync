@@ -47,4 +47,4 @@ moon run cmd/main -- --config ../my-port/config.json --output ../my-port/report.
 - **JSON Schema** 的两版测试目录各有 882 条记录。报告列出 1 条新增、1 条删除，另列 4 条用例编号重复的提示，附上对应文件和位置。[完整目录报告](examples/json-schema-directory/report.md)
 - **JSON Patch** 有一条历史用例，同样的补丁在旧版应该报错，在新版应该成功。报告把两种预期并排列出。[历史用例报告](examples/json-patch/report.md)
 
-[演示步骤](docs/DEMO.md) · [一页项目说明](docs/MoonPortSync-brief.pdf) · [验证记录](docs/VALIDATION.md) · [实现原理](docs/ARCHITECTURE.md) · [数据来源](THIRD_PARTY_NOTICES.md) · [MIT 许可](LICENSE)
+[演示步骤](docs/DEMO.md) · [项目申报书](docs/SUBMISSION.md) · [一页申报书（PDF）](docs/MoonPortSync-brief.pdf) · [验证记录](docs/VALIDATION.md) · [实现原理](docs/ARCHITECTURE.md) · [数据来源](THIRD_PARTY_NOTICES.md) · [MIT 许可](LICENSE)
