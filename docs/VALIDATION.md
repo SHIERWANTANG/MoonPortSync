@@ -1,6 +1,6 @@
 # 验证记录
 
-本轮本地验收于 2026-12-01 完成。操作系统为 Windows，项目位于中文路径。使用 Node.js 24.19.0、moon 0.1.20261126 和 moonc v1.0.0-rc1+3c0520448。按提交版本查看 Linux 上的运行结果，可打开 [GitHub Actions 记录](https://github.com/SHIERWANTANG/MoonPortSync/actions)。
+本轮本地验收于 2026-12-03 完成。操作系统为 Windows，项目位于中文路径。使用 Node.js 24.19.0、moon 0.1.20261126 和 moonc v1.0.0-rc1+3c0520448。按提交版本查看 Linux 上的运行结果，可打开 [GitHub Actions 记录](https://github.com/SHIERWANTANG/MoonPortSync/actions)。
 
 ## 自动化验证
 

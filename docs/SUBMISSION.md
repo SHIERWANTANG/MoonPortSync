@@ -1,30 +1,25 @@
-# MoonPortSync · 一页参赛说明
+# MoonPortSync · JSON 测试用例对比工具
 
-**开发者工具 · MoonBit**　适用于把其他语言的库移植到 MoonBit、还要持续跟进原项目更新的维护者。[下载一页项目说明 PDF](MoonPortSync-brief.pdf)
+MoonPortSync 读入同一项目两个版本的 JSON 测试数据，生成一份变更报告，供 MoonBit 移植库的维护者在原库升级时查找需要补写或重新核对的本地测试。[下载一页 PDF](MoonPortSync-brief.pdf)
 
-## 本地测试都通过了，为什么还需要它？
+## 使用者交给它什么，会得到什么
 
-演示中有一条日期测试。原库 v1.0 接受 `2026-2-9`，MoonBit 移植版也写了一条测试来确认这个行为。到了 v1.1，原库要求月和日补零，同一个输入应该被拒绝。本地四个测试依然全部通过，因为其中那条日期测试还在检查“应该接受”。
+用配置文件指定旧版和新版的测试文件或目录，以及哪些字段表示用例编号、输入和预期结果。工具按编号配对，在报告中列出新增、删除、输入或预期变化。维护者可以再提供一份本地清单，登记测试位置、已经核对的版本或跳过原因。
 
-MoonPortSync 把原库两版 JSON 测试逐条比较，再对照维护者登记的本地预期和测试位置。报告会把这条日期用例的三个结果列在一起：**旧版接受，新版拒绝，本地仍按接受来测**。维护者可以直接打开对应的测试，检查解析器和断言，改好后重跑，并记下已核对的版本。[日期报告](../examples/demo/report.md) · [对应的本地测试](../examples/demo/local_port/date_test.mbt#L4)
+日期示例中，旧版原库接受 `2026-2-9`，新版要求拒绝。本地的那条测试依然要求接受。报告把这个变化和登记的测试位置放在一起，维护者就知道该回去核对哪个断言。[实际报告](../examples/demo/report.md) · [对应的测试](../examples/demo/local_port/date_test.mbt#L4)
 
-## 怎么验证这个作品
+## 怎么用
 
-在装好 MoonBit 工具链和 Node.js 的电脑上，从仓库根目录依次运行：
+安装 MoonBit 工具链和 Node.js 22 或以上版本，解压源码，在包含 `moon.mod` 的目录运行下面这条命令。
 
 ```sh
-moon test examples/demo/local_port
-moon run cmd/main -- --config examples/demo/config.json
+moon run cmd/main -- --config examples/demo/config.json --output report.md
 ```
 
-第一条运行移植库本身的测试，结果为 4 项通过。第二条列出原库的 6 处测试变化，其中包括上面的日期，也包括一条需要重新考虑跳过理由的时区用例。评委可以直接阅读已生成的报告，也可以换一套配置，拿相同的工具比较真实开源项目。[运行与接入说明](../README.md) · [现场演示步骤](DEMO.md)
+打开 `report.md` 就能看到这套样例的 6 处变化。想在自己的工具里做相同的比较，可以直接调用 MoonBit 核心库的 `compare_texts` 或 `compare_files`。命令行也提供 JSON 输出，便于自动处理。[快速开始](../README.md) · [自己的数据如何接入](CONFIGURATION.md#第一次接入) · [库调用示例](../sync_test.mbt#L7)
 
-## 放到真实项目里，能省下哪些工作？
+## 验证与来源
 
-- **从大量用例中找到需要看的几条。** JSON Schema 的两版 draft7 测试目录各有 882 条记录，报告列出 1 条新增和 1 条删除。另外有 4 条重复标识提示，附有各自的位置，供维护者核对。[完整目录报告](../examples/json-schema-directory/report.md)
-- **即使用例名字不可靠，也能核对预期。** 历史 JSON Patch 样本用原文档和补丁操作来识别同一用例。工具找到一次预期从报错改为成功的变化，并指出两版中共 18 条记录缺少比较所需的字段。[JSON Patch 报告](../examples/json-patch/report.md)
-- **少看无关改动。** 比较时保留数组顺序，忽略排版和对象键顺序，按精确十进制数值比较数字。只改变这些写法的示例报告为 0 处变化。[排版对照](../examples/formatting/report.md)
+JSON Schema 的两版 draft7 目录各有 882 条记录。工具识别出 1 条新增和 1 条删除，另列 4 条用例编号重复的提示。项目还附有 JSON Patch 的真实历史快照及其来源和许可。六套示例均可离线复现。[真实目录报告](../examples/json-schema-directory/report.md) · [验证记录](VALIDATION.md) · [数据来源](../THIRD_PARTY_NOTICES.md)
 
-## 实现与交付
-
-用例提取、比较和报告生成由 MoonBit 实现，命令行通过 Node.js 访问文件。输出可以是给评审阅读的 Markdown，也可以是供程序读取的 JSON。项目附核心库、命令行、六套示例与自动化测试。AI 参与了设计、实现、测试和文档整理。代码采用 MIT 许可，公开测试数据的版本和授权另有记录。[架构](ARCHITECTURE.md) · [验证记录](VALIDATION.md) · [数据来源与许可](../THIRD_PARTY_NOTICES.md)
+参赛方向为开发者工具。提取、比较与报告生成功能由 MoonBit 实现，命令行通过 Node.js 读写文件。项目采用 MIT 许可，AI 参与了设计、编码、测试和文档整理。

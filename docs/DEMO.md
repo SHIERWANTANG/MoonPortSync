@@ -15,10 +15,10 @@ moon test examples/demo/local_port
 ## 看新版对同一个日期有什么要求
 
 ```sh
-moon run cmd/main -- --config examples/demo/config.json
+moon run cmd/main -- --config examples/demo/config.json --output report.md
 ```
 
-报告第一条是 `date/non-padded`。同一个日期有三份记录可供对照。
+打开仓库根目录的 `report.md`。第一条是 `date/non-padded`。同一个日期有三份记录可供对照。
 
 | 记录 | 对 `2026-2-9` 的要求 |
 | --- | --- |

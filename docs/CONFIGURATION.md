@@ -2,35 +2,56 @@
 
 ## 第一次接入
 
-与[首页示例](../README.md)一样，把存放测试数据的 `my-port` 目录放在 MoonPortSync 仓库旁边。假设每份文件是一个 JSON 数组，每条用例都有 `id`、`input`、`expected` 三个字段。把新版数据保存为 `my-port/new.json`，下面的配置保存为 `my-port/config.json`。
+先用一条用例试跑。把 `my-port` 文件夹建在 MoonPortSync 仓库旁边，在里面新建以下三个文件。这里的 `id` 是跨版本保持一致的用例编号，`input` 是传给程序的值，`expected` 是这版测试要求程序返回的结果。
+
+**1. 旧版数据 `old.json`**　旧版接受不补零的日期。
+
+```json
+[
+  { "id": "date/non-padded", "input": "2026-2-9", "expected": true }
+]
+```
+
+**2. 新版数据 `new.json`**　输入保持相同，新版要求拒绝这个日期。
+
+```json
+[
+  { "id": "date/non-padded", "input": "2026-2-9", "expected": false }
+]
+```
+
+**3. 比较配置 `config.json`**　`/*` 选中数组里的每条用例。默认字段名就是上面的 `id`、`input` 和 `expected`。
 
 ```json
 {
   "name": "my-port",
-  "old": { "file": "old.json", "version": "v1" },
-  "new": { "file": "new.json", "version": "v2" },
-  "local": "local.json",
+  "old": { "file": "old.json", "version": "v1.0" },
+  "new": { "file": "new.json", "version": "v1.1" },
   "extract": { "cases": "/*" }
 }
 ```
 
-在 **MoonPortSync 仓库根目录**运行这条命令，生成第一份本地清单。
-
-```sh
-moon run cmd/main -- --config ../my-port/config.json --init-local --output ../my-port/local.json
-```
-
-这一步只读取配置和新版数据。`old` 的路径和版本仍须填写，旧文件可以稍后补上。工具会为每条新用例预填 ID、输入、预期和原始内容，状态统一为 `pending`。如果新版有重复 ID、缺字段等提取问题，先按报错修正数据或提取规则，再生成清单。
-
-把旧版数据放进 `my-port/old.json` 后，就能生成升级报告。
+回到 **MoonPortSync 仓库根目录**运行下面的命令。
 
 ```sh
 moon run cmd/main -- --config ../my-port/config.json --output ../my-port/report.md
 ```
 
-打开 `my-port/report.md`，按用例 ID 找到自己的测试，核对后在 `local.json` 登记位置和结果，再运行一次比较。下一次升级时保留这份本地清单，更新配置里的新旧数据和版本即可。
+打开 `my-port/report.md`。报告会列出一条 `expected_changed`，显示 `date/non-padded` 的预期从 `true` 变为 `false`。现在可以把两份示例换成自己的数据。如果用例放在子目录、对象或分组里，参照下面的[提取规则](#提取规则)修改配置。
 
-**两种相对路径容易混淆。** 配置里的 `"local": "local.json"` 指配置旁边的文件，这里是 `my-port/local.json`。`--config` 和 `--output` 则从运行命令的目录算起。不写 `--output` 时，结果直接显示在终端。第一次初始化可以写入配置指定但尚未创建的本地清单，再次写入同一份清单会被拒绝。
+## 关联本地测试（可选）
+
+如果还想知道哪条变化对应自己的哪个测试，在 `config.json` 的 `"extract"` 行上方加入 `"local": "local.json",`，然后在 MoonPortSync 仓库根目录运行下面的命令。
+
+```sh
+moon run cmd/main -- --config ../my-port/config.json --init-local --output ../my-port/local.json
+```
+
+这条命令根据新版用例生成一份待核对的清单，每条记录的初始状态都是 `pending`。按[本地清单](#本地清单)的示例填入实际测试位置和已核对的结果，再执行前面的比较命令，报告就能把两版用例与本地记录放在一起。以后升级原库时，保留这份清单，更新 `old` 和 `new` 即可。
+
+生成清单时必须填写旧版的路径和版本，但只读取新版数据。新版用例中如果有重复编号或缺字段，先根据提示修正数据或提取规则。已有的本地清单受到防覆盖保护。
+
+**路径从哪里算起？** 配置里的输入文件和本地清单，相对于 `config.json` 所在目录。命令行的 `--config` 和 `--output` 相对于运行命令的目录。省略 `--output` 会把报告直接显示在终端。
 
 ## 顶层字段
 
