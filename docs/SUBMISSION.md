@@ -1,45 +1,33 @@
 # MoonPortSync 项目申报书
 
-**2026 年 12 月 MoonBit 黑客松 · 开发者工具**
+2026 年 12 月 MoonBit 黑客松 · [下载一页 PDF](MoonPortSync-brief.pdf)
 
-申报账号 `SHIERWANTANG`　｜　软件版本 `v0.2.2`　｜　MIT 开源
+## 基本信息
 
-MoonPortSync 帮助把开源库移植到 MoonBit 的开发者跟进原库的测试变化。维护者提供原库新旧两版 JSON 测试数据和一份配置，就能得到一份报告，看出该补哪些测试、哪些旧测试需要重新核对。名称里的 **Moon** 取自 MoonBit，**Port** 指软件移植，**Sync** 指让移植版的测试跟上原库的规则。[一页申报书（PDF）](MoonPortSync-brief.pdf)
+- **项目名称**　MoonPortSync（移植库测试用例变更追踪工具）
+- **参赛者**　SHIERWANTANG（GitHub ID）
+- **联系方式**　由参赛者在报名表中填写
+- **GitHub 仓库链接**　[https://github.com/SHIERWANTANG/MoonPortSync](https://github.com/SHIERWANTANG/MoonPortSync)
+- **项目方向**　MoonBit 开发者工具 / 测试维护
+- **是否为移植项目**　否。MoonPortSync 是原创开发者工具。
 
-## 为什么需要这个工具
+## 项目简介
 
-原库升级后，即使移植版的测试全部通过，维护者仍要逐项核对这些测试是否符合新版的要求。仓库里的日期示例可以复现这个问题。下表对照的是同一个输入 `2026-2-9`。
+开源库移植到 MoonBit 后，原库有时会修改一条测试的预期结果。此时，移植版按旧规则编写的测试仍可能全部通过。MoonPortSync 面向负责跟进原库版本的开发者，读取同一套 JSON 测试数据的旧版和新版，生成逐条变更报告。维护者可以据此补写测试，也可以提供本地测试清单，从报告直接查到需要核对的文件和行号。
 
-| 原库 v1.0 | 原库 v1.1 | 本地移植版 |
-| --- | --- | --- |
-| 接受这个日期 | 要求拒绝这个日期 | 测试仍要求接受，4 项本地测试全部通过 |
+## 核心功能范围
 
-报告把旧预期、新预期和维护者登记的测试位置放在同一条记录里。打开 `local_port/date_test.mbt` 第 4 行，就能找到仍要求接受该日期的测试。维护者可以据此修改测试和实现，重新运行测试，再登记已核对的版本。[日期报告](../examples/demo/report.md) · [对应的本地测试](../examples/demo/local_port/date_test.mbt#L4)
+- **用例提取**　读取单个文件或整个测试目录。维护者在配置里指定用例编号、输入和预期结果，也可用分组名、文件名和多个字段组成稳定编号。
+- **跨版本比较**　按编号配对，列出新增、删除、输入变化及预期变化，保留新旧值与原文件位置。用例顺序或对象字段顺序调整后仍能比较。
+- **异常处理**　精确比较 JSON 十进制数值，区分相邻的大整数。遇到重复编号时列出全部位置。缺少编号时，将可能受影响的新增或删除标为待核对。
+- **本地核对**　维护者可登记测试位置、已核对版本和跳过理由。报告标出仍沿用旧预期的测试，也提醒维护者重新检查内容已变的跳过项。
+- **使用接口**　命令行生成 Markdown 或 JSON 报告，可在自动检查中标记未解决的复核项。MoonBit 程序可调用 `compare_texts` 或 `compare_files` 取得比较结果。
+- **示例与测试**　提供 6 份可复现的示例报告。JavaScript 和 WebAssembly 各通过 46 项测试，覆盖用例配对、数字精度、缺失字段与报告生成。
 
-## 项目交付了什么
+## 移植或参考说明
 
-**命令行工具。** 配置文件指定旧版、新版的 JSON 文件或目录，以及哪些字段代表用例编号、输入和预期结果。工具按编号配对，即使用例顺序改变也能识别同一条测试。它列出新增、删除、输入变化和预期变化。遇到重复编号或缺少必要字段，会标出对应记录，请维护者核对。默认生成方便阅读的 Markdown 报告，也能输出 JSON，供其他程序处理。
+- **实现与许可**　用例提取、比较和报告生成由本项目实现，源码采用 MIT 许可。命令行通过 Node.js 读写文件。
+- **JSON Schema Test Suite**　采用两个历史版本的 draft7 测试数据（MIT）。两版各有 882 条记录，报告识别出 1 条新增、1 条删除，并列出 4 条编号重复提示。 [上游仓库](https://github.com/json-schema-org/JSON-Schema-Test-Suite)
+- **JSON Patch Tests**　采用历史测试数据（Apache-2.0），复核同一个补丁从预期报错改为预期成功的用例。仓库保留两套数据的来源、版本和许可。 [上游仓库](https://github.com/json-patch/json-patch-tests)
 
-**MoonBit 比较库。** 提取用例、跨版本比较和生成报告均由 MoonBit 实现。开发者可以在自己的程序里调用 `compare_texts` 或 `compare_files`，得到同样的比较结果。命令行通过 Node.js 读写文件。[接入自己的测试数据](CONFIGURATION.md#第一次接入) · [库调用示例](../sync_test.mbt#L7)
-
-本地测试清单按需提供。维护者可以登记文件位置、核对版本和跳过原因。原库改动了曾经跳过的用例时，报告也会带出原来的理由，让维护者判断这条测试是否该恢复。[本地清单格式](CONFIGURATION.md#本地清单)
-
-## 已完成的验证
-
-| 验证材料 | 可以核对的结果 |
-| --- | --- |
-| JSON Schema 的两版完整 draft7 测试目录 | 两版各有 882 条记录。总数相同，但一条用例被删除，另一条被新增。报告分别给出位置，并单列 4 条编号重复的提示。[目录报告](../examples/json-schema-directory/report.md) |
-| JSON Patch 的历史用例 | 对同一份文档执行同一个补丁操作，旧版预期报错，新版预期成功并得到 `{"foo":1}`。报告定位到两份文件的第 6 条记录。[用例报告](../examples/json-patch/report.md) |
-| 自动化测试 | JavaScript 和 WebAssembly 两个目标各通过 46 项测试。端到端检查逐一比对了随仓库提供的 6 份示例报告。[验证记录](VALIDATION.md) |
-
-项目始于 11 月。12 月完善了首次生成本地测试清单的流程，维护者只准备好新版数据就可以先建清单。本期还改进了长文本在报告中的显示，并发布了可直接复制运行的接入示例。AI 参与了设计、编码、测试和文档整理。[版本记录](../CHANGELOG.md) · [示例数据来源与许可](../THIRD_PARTY_NOTICES.md)
-
-## 如何验收
-
-安装 MoonBit 工具链和 Node.js 22 或以上版本，在源码中含有 `moon.mod` 的目录运行下面这条命令。
-
-```sh
-moon run cmd/main -- --config examples/demo/config.json --output report.md
-```
-
-打开当前目录的 `report.md`，应看到 6 处变化。第一条是日期 `2026-2-9` 的预期从接受变为拒绝。要复核本地测试仍按旧规则通过，可以在同一目录运行 `moon test examples/demo/local_port`。[源码下载](https://github.com/SHIERWANTANG/MoonPortSync/archive/refs/tags/v0.2.2.zip) · [演示步骤](DEMO.md)
+AI 参与了设计、编码、测试和文档整理。 [数据来源与许可](../THIRD_PARTY_NOTICES.md) · [样例报告](../examples/demo/report.md) · [测试记录](VALIDATION.md)
