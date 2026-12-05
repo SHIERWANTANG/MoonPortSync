@@ -1,13 +1,78 @@
 {
   "retrieved_on": "2026-11-29",
   "files": [
-    {"path":"examples/json-schema/old.json","repository":"https://github.com/json-schema-org/JSON-Schema-Test-Suite","commit":"240fbf6db667a1a3716aa6c0235b14a298d8c454","upstream_path":"tests/draft7/type.json","sha256":"2a55a5676a6f3f03cf6cdb07ef935bfe27704ffa8e41f1c1b3a9bb4547cca13c","license":"MIT"},
-    {"path":"examples/json-schema/new.json","repository":"https://github.com/json-schema-org/JSON-Schema-Test-Suite","commit":"71f55b36be0d404804023b433f745e46af07b1ae","upstream_path":"tests/draft7/type.json","sha256":"cc14e5401bd9d2805a82a6c35286d181d3747867517022c188ae6240b9406180","license":"MIT"},
-    {"path":"examples/json-schema/LICENSE","repository":"https://github.com/json-schema-org/JSON-Schema-Test-Suite","commit":"71f55b36be0d404804023b433f745e46af07b1ae","upstream_path":"LICENSE","sha256":"837402bd25fad9b704265801ca3f92566a98157c1f9a7acd6f446299ba1c305a","license":"MIT"},
-    {"path":"examples/json-patch/old.json","repository":"https://github.com/json-patch/json-patch-tests","commit":"f4962be7813732a1fc06e01d17c316ac79226733","upstream_path":"tests.json","sha256":"c90ebfdb0bd5e9fdf21f320401073e56d6e5ae4c7d723094ae66d8984aa5f331","license":"Apache-2.0"},
-    {"path":"examples/json-patch/new.json","repository":"https://github.com/json-patch/json-patch-tests","commit":"a27a73cc6269f1d9277459bf1b8d2e0595945f86","upstream_path":"tests.json","sha256":"ca872bf483f7cf32bb5a421500b8c614e7b1a59eb64fa74ae24e60e4c4857a8d","license":"Apache-2.0"},
-    {"path":"examples/json-patch/UPSTREAM_README.md","repository":"https://github.com/json-patch/json-patch-tests","commit":"f008f492dec8ba5c17f6ef938d6dca456c54bb22","upstream_path":"README.md","sha256":"f995d6a6e1babf653444b40783b21420a3840962889cf1c1024a70549e603828","license":"Apache-2.0"},
-    {"path":"examples/json-patch/LICENSE","url":"https://www.apache.org/licenses/LICENSE-2.0.txt","sha256":"cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30","license":"Apache-2.0"}
+    {
+      "path": "examples/json-schema/old.json",
+      "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+      "commit": "240fbf6db667a1a3716aa6c0235b14a298d8c454",
+      "upstream_path": "tests/draft7/type.json",
+      "sha256": "2a55a5676a6f3f03cf6cdb07ef935bfe27704ffa8e41f1c1b3a9bb4547cca13c",
+      "license": "MIT"
+    },
+    {
+      "path": "examples/json-schema/new.json",
+      "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "tests/draft7/type.json",
+      "sha256": "cc14e5401bd9d2805a82a6c35286d181d3747867517022c188ae6240b9406180",
+      "license": "MIT"
+    },
+    {
+      "path": "examples/json-schema/LICENSE",
+      "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+      "commit": "71f55b36be0d404804023b433f745e46af07b1ae",
+      "upstream_path": "LICENSE",
+      "sha256": "837402bd25fad9b704265801ca3f92566a98157c1f9a7acd6f446299ba1c305a",
+      "license": "MIT"
+    },
+    {
+      "path": "examples/json-patch/old.json",
+      "repository": "https://github.com/json-patch/json-patch-tests",
+      "commit": "f4962be7813732a1fc06e01d17c316ac79226733",
+      "upstream_path": "tests.json",
+      "sha256": "c90ebfdb0bd5e9fdf21f320401073e56d6e5ae4c7d723094ae66d8984aa5f331",
+      "license": "Apache-2.0",
+      "notice": "examples/json-patch/HISTORICAL_README.md"
+    },
+    {
+      "path": "examples/json-patch/new.json",
+      "repository": "https://github.com/json-patch/json-patch-tests",
+      "commit": "a27a73cc6269f1d9277459bf1b8d2e0595945f86",
+      "upstream_path": "tests.json",
+      "sha256": "ca872bf483f7cf32bb5a421500b8c614e7b1a59eb64fa74ae24e60e4c4857a8d",
+      "license": "Apache-2.0",
+      "notice": "examples/json-patch/HISTORICAL_README.md"
+    },
+    {
+      "path": "examples/json-patch/UPSTREAM_README.md",
+      "repository": "https://github.com/json-patch/json-patch-tests",
+      "commit": "f008f492dec8ba5c17f6ef938d6dca456c54bb22",
+      "upstream_path": "README.md",
+      "sha256": "f995d6a6e1babf653444b40783b21420a3840962889cf1c1024a70549e603828",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "examples/json-patch/LICENSE",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "examples/json-patch/HISTORICAL_README.md",
+      "repository": "https://github.com/json-patch/json-patch-tests",
+      "commit": "f4962be7813732a1fc06e01d17c316ac79226733",
+      "upstream_path": "README.md",
+      "sha256": "88b9e7ad7253897ad82faae509ba2a60de795ff7c903e9cdcdf0dde28aeb4b83",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "examples/json-patch/HISTORICAL_README.md",
+      "repository": "https://github.com/json-patch/json-patch-tests",
+      "commit": "a27a73cc6269f1d9277459bf1b8d2e0595945f86",
+      "upstream_path": "README.md",
+      "sha256": "88b9e7ad7253897ad82faae509ba2a60de795ff7c903e9cdcdf0dde28aeb4b83",
+      "license": "Apache-2.0"
+    }
   ],
-  "modifications": "The four upstream JSON snapshots are unmodified git blobs. Demo and formatting fixtures are original MIT-licensed examples. JSON Patch license notice is preserved from the pinned upstream README."
+  "modifications": "All four JSON snapshots are unmodified upstream files. The two JSON Patch commits share the identical historical README, including the 2012 copyright notice and credits. UPSTREAM_README.md is a later, supplemental copy."
 }

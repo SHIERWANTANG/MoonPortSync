@@ -4,7 +4,7 @@ MoonPortSync 是一个命令行工具。把**同一项目旧版和新版的 JSON
 
 如果你把一个开源库移植到了 MoonBit，本地测试可能还在按原库的旧规则通过。这份报告能帮你决定该补哪条测试、该改哪个预期。再提供一份本地测试清单，就能在同一份报告里看到自己登记的测试位置和上次核对的结果。
 
-[直接看示例报告](examples/demo/report.md) · [下载 v0.2.2 源码 ZIP](https://github.com/SHIERWANTANG/MoonPortSync/archive/refs/tags/v0.2.2.zip) · [接入自己的项目](docs/CONFIGURATION.md#第一次接入)
+[直接看示例报告](examples/demo/report.md) · [下载 v0.2.3 源码 ZIP](https://github.com/SHIERWANTANG/MoonPortSync/archive/refs/tags/v0.2.3.zip) · [接入自己的项目](docs/CONFIGURATION.md#第一次接入)
 
 ## 快速开始
 

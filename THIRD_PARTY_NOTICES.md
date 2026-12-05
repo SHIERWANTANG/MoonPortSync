@@ -1,18 +1,24 @@
 # 第三方数据与许可
 
-MoonPortSync 源码采用 MIT。示例中的第三方数据保留各自许可，不因放入本仓库而重新授权。
+## JSON Patch Tests
 
-| 内容 | 来源与固定版本 | 许可 |
+`examples/json-patch/old.json` 和 `new.json` 均取自 json-patch-tests 的 `tests.json`。两个历史提交的 README 内容完全相同，版权声明均为 **Copyright 2012 The Authors**，许可为 Apache License, Version 2.0。README 的 Credits 段保留了 Byron Ruth 和 Mike McCabe 的贡献记录。
+
+| 随包文件 | 上游数据 | 同一提交的原始声明 |
 | --- | --- | --- |
-| `examples/json-schema/old.json` | JSON-Schema-Test-Suite，`240fbf6db667a1a3716aa6c0235b14a298d8c454`，`tests/draft7/type.json` | MIT，Copyright (c) 2012 Julian Berman |
-| `examples/json-schema/new.json` | 同上，`71f55b36be0d404804023b433f745e46af07b1ae` | 同目录 LICENSE |
-| `examples/json-patch/old.json` | json-patch-tests，`f4962be7813732a1fc06e01d17c316ac79226733`，`tests.json` | Apache-2.0，Copyright 2014 The Authors（上游现有许可声明） |
-| `examples/json-patch/new.json` | 同上，`a27a73cc6269f1d9277459bf1b8d2e0595945f86` | 同目录 LICENSE 与 UPSTREAM_README.md |
+| [old.json](examples/json-patch/old.json) | [f4962be / tests.json](https://github.com/json-patch/json-patch-tests/blob/f4962be7813732a1fc06e01d17c316ac79226733/tests.json) | [f4962be / README.md](https://github.com/json-patch/json-patch-tests/blob/f4962be7813732a1fc06e01d17c316ac79226733/README.md) |
+| [new.json](examples/json-patch/new.json) | [a27a73c / tests.json](https://github.com/json-patch/json-patch-tests/blob/a27a73cc6269f1d9277459bf1b8d2e0595945f86/tests.json) | [a27a73c / README.md](https://github.com/json-patch/json-patch-tests/blob/a27a73cc6269f1d9277459bf1b8d2e0595945f86/README.md) |
 
-四份 JSON 均为原始 Git blob，没有筛选、补字段或人为改动预期。JSON Patch 的许可声明取自 `f008f492dec8ba5c17f6ef938d6dca456c54bb22` 的 README，并保留其原有来源说明。历史快照早于这份声明；分发依据为上游仓库目前公开声明的 Apache-2.0 许可。
+源码包收录[两份快照共用的完整历史 README](examples/json-patch/HISTORICAL_README.md) 和 [Apache-2.0 许可全文](examples/json-patch/LICENSE)。历史 README 的 Git blob 为 `2ec7aa14cfaef3bcddfaed949a8a16a899876424`。[另一份 README](examples/json-patch/UPSTREAM_README.md) 来自后续提交 `f008f49`，保留该版本的 2014 年声明作为补充。每份快照及声明的完整提交号和 SHA-256 见[来源清单](examples/provenance.json)。
 
-原始项目：[JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite)、[JSON Patch Tests](https://github.com/json-patch/json-patch-tests)。每个文件的来源、完整提交和 SHA-256 见 [provenance.json](examples/provenance.json)。
+## JSON Schema Test Suite
 
-v0.2.0 新增 `examples/json-schema-directory/{old,new}`，分别为同一 JSON Schema 固定提交下完整 `tests/draft7` 目录的 57/56 个原始 JSON Git blob。MIT 许可见 [JSON Schema LICENSE](examples/json-schema/LICENSE)，每个文件的原始路径、提交、Git blob SHA-1 见 [目录来源记录](examples/json-schema-directory/provenance.json)。导入脚本逐个校验 blob hash；文件未筛选、未修复重复记录、未改动预期。`local.json` 为本项目自编演示映射，不属于上游数据，也不代表真实移植项目状态。
+`examples/json-schema/{old,new}.json` 是上游两个提交的 `tests/draft7/type.json`。`examples/json-schema-directory/{old,new}` 分别包含相同提交下完整的 `tests/draft7` 目录，共 57 和 56 个 JSON 文件。两个提交均声明 `Copyright (c) 2012 Julian Berman`，随包的 [MIT 许可全文](examples/json-schema/LICENSE) 与两份原件一致。[旧版许可](https://github.com/json-schema-org/JSON-Schema-Test-Suite/blob/240fbf6db667a1a3716aa6c0235b14a298d8c454/LICENSE) · [新版许可](https://github.com/json-schema-org/JSON-Schema-Test-Suite/blob/71f55b36be0d404804023b433f745e46af07b1ae/LICENSE) · [逐文件来源及 Git blob](examples/json-schema-directory/provenance.json)
 
-演示与排版对照数据为本项目自编，用于展示工具行为，不冒充真实上游缺陷。运行库仅使用随 MoonBit 工具链提供的 `moonbitlang/core`，其许可为 Apache-2.0；Node.js 提供文件与进程宿主接口。
+## 申报书字体
+
+申报书 PDF 嵌入 Noto Sans SC 字体子集。字体中的版权记录为 `© 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.`。字体版权记录与 SIL Open Font License 1.1 全文同时保存在 [NotoSansSC-OFL.txt](docs/licenses/NotoSansSC-OFL.txt) 和 PDF 的同名附件中。[字体项目许可原文](https://github.com/notofonts/noto-cjk/blob/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/LICENSE)
+
+## MoonPortSync 自有内容与运行环境
+
+MoonPortSync 源码采用 [MIT 许可](LICENSE)。日期演示、排版对照数据和 `local.json` 本地映射由本项目编写。第三方测试数据保留上游许可及原始内容。运行时使用 MoonBit 工具链提供的 `moonbitlang/core`（Apache-2.0）和 Node.js，两者通过用户安装的运行环境提供。

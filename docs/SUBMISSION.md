@@ -28,6 +28,6 @@
 
 - **实现与许可**　用例提取、比较和报告生成由本项目实现，源码采用 MIT 许可。命令行通过 Node.js 读写文件。
 - **JSON Schema Test Suite**　采用两个历史版本的 draft7 测试数据（MIT）。两版各有 882 条记录，报告识别出 1 条新增、1 条删除，并列出 4 条编号重复提示。 [上游仓库](https://github.com/json-schema-org/JSON-Schema-Test-Suite)
-- **JSON Patch Tests**　采用历史测试数据（Apache-2.0），复核同一个补丁从预期报错改为预期成功的用例。仓库保留两套数据的来源、版本和许可。 [上游仓库](https://github.com/json-patch/json-patch-tests)
+- **JSON Patch Tests**　采用历史测试数据（Apache-2.0），复核同一个补丁从预期报错改为预期成功的用例。两份快照随附同版本的原始署名 `Copyright 2012 The Authors`、致谢和 Apache-2.0 全文。 [上游仓库](https://github.com/json-patch/json-patch-tests)
 
 AI 参与了设计、编码、测试和文档整理。 [数据来源与许可](../THIRD_PARTY_NOTICES.md) · [样例报告](../examples/demo/report.md) · [测试记录](VALIDATION.md)

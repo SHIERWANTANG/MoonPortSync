@@ -5,3 +5,5 @@
 *.md text eol=lf
 # Preserve the upstream license notice file verbatim, including its final blank line.
 examples/json-patch/UPSTREAM_README.md whitespace=-blank-at-eof
+examples/json-patch/HISTORICAL_README.md -text
+docs/licenses/NotoSansSC-OFL.txt -text

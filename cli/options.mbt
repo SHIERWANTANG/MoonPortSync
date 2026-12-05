@@ -71,7 +71,7 @@ pub fn parse_args(args : Array[String]) -> Options raise {
 }
 
 ///|
-pub const VERSION : String = "0.2.2"
+pub const VERSION : String = "0.2.3"
 
 ///|
 pub fn usage() -> String {

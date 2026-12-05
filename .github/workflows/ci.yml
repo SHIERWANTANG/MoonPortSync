@@ -20,6 +20,14 @@ jobs:
         run: $HOME/.moon/bin/moon version --all
       - name: Add MoonBit to PATH
         run: echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Verify bundled third-party notices
+        run: |
+          sha256sum --check <<'EOF'
+          88b9e7ad7253897ad82faae509ba2a60de795ff7c903e9cdcdf0dde28aeb4b83  examples/json-patch/HISTORICAL_README.md
+          cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  examples/json-patch/LICENSE
+          837402bd25fad9b704265801ca3f92566a98157c1f9a7acd6f446299ba1c305a  examples/json-schema/LICENSE
+          ce5cc0062a5023615b633d89f16b841cc054d2abd55da765a085637deaaa002e  docs/licenses/NotoSansSC-OFL.txt
+          EOF
       - name: Format
         run: moon fmt --check . scripts/verify.mbtx scripts/refresh_reports.mbtx scripts/import_schema_directory.mbtx
       - name: Check
