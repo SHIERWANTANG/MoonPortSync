@@ -6,11 +6,13 @@
 
 | 文件 | 责任 |
 | --- | --- |
-| `tabular.mbt`、`csv_output.mbt` | 处理 CSV、TSV、JSONL，保留表格文本，导出平面表 |
+| `tabular.mbt`、`csv_output.mbt` | 处理 CSV、TSV、JSONL，保留表格文本，保留列序并导出平面表 |
 | `data_diff.mbt`、`data_report.mbt` | 结构递归、按键配对、路径忽略、选择性合并与补丁生成、报告 |
 | `patch.mbt` | 校验指针、数组边界、操作顺序和 test 条件，在数据副本上试跑 |
-| `cmd/studio/` | 使用 MoonBit 处理页面请求、计算比较与预览、更新复核证据 |
+| `readable_id.mbt` | 将规范化数字 ID 转为易读十进制，不经由浮点数舍入 |
+| `cmd/studio/` | 使用 MoonBit 处理页面请求、计算比较与预览、更新复核证据（含白盒测试） |
 | `studio/`、`scripts/build_studio.mbtx` | 浏览器界面、读写本地文件和离线打包 |
+| `tests/studio_browser.py` | 离线浏览器交互回归测试（本地 Edge 与 CI Chromium 共用） |
 
 按主键比较时先修改配对行，再按旧下标降序删除，最后按实际合并长度追加。每次采纳修改时记录对应反向操作，回退按逆序执行。更改合并选择后重新生成操作地址，避免跳过部分插入时下标失效。没有稳定主键的普通数组仍按下标比较。
 
@@ -34,7 +36,7 @@ flowchart LR
   F --> X[CI 退出码]
 ```
 
-根包提供 `parse_config`、`canonical_json`、`compare_texts`、`compare_files`、`local_template` 和 `Report` 的公开 API。它不读文件、不访问网络、不执行测试代码，便于作为其他 MoonBit 工具的库。`cli` 包独立校验参数；`cmd/main` 负责 Node I/O 与退出码。
+根包提供 `parse_config`、`canonical_json`、`compare_texts`、`compare_files`、`local_template`、`readable_id` 和 `Report` 的公开 API。它不读文件、不访问网络、不执行测试代码，便于作为其他 MoonBit 工具的库。`cli` 包独立校验参数；`cmd/main` 负责 Node I/O 与退出码。
 
 | 文件 | 责任 |
 | --- | --- |

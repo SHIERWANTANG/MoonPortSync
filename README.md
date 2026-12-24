@@ -55,7 +55,7 @@ moon run cmd/main -- --config examples/demo/config.json --output report.md
 | 入口 | 用它做什么 |
 | --- | --- |
 | **命令行工具** `cmd/main` | 用 `--old` 和 `--new` 直接比较文件，或用 `--config` 读取测试文件和目录。默认输出 Markdown，另可输出机器可读 JSON。 |
-| **MoonBit 比较库** | 用 `read_data`、`diff_data`、`apply_data_patch` 处理通用数据。用 `compare_texts`、`compare_files` 和 `local_template` 接入测试项目。[通用比较示例](data_test.mbt) · [测试同步示例](sync_test.mbt#L7) |
+| **MoonBit 比较库** | 用 `read_data`、`diff_data`、`apply_data_patch` 处理通用数据。用 `compare_texts`、`compare_files`、`local_template` 和 `readable_id` 接入测试项目。[通用比较示例](data_test.mbt) · [测试同步示例](sync_test.mbt#L7) |
 
 命令行还可以用 `--init-local` 生成待填写的本地测试清单。要在代码合并前提醒维护者处理遗漏，可在自动检查中使用 `--fail-on-review`。[本地清单的写法](docs/CONFIGURATION.md#本地清单) · [自动检查与退出码](docs/CONFIGURATION.md#输出与退出码)
 
@@ -76,4 +76,4 @@ moon run cmd/main -- --config ../my-port/config.json --output ../my-port/report.
 
 [工作台指南](docs/STUDIO.md) · [测试演示](docs/DEMO.md) · [接入配置](docs/CONFIGURATION.md) · [验证记录](docs/VALIDATION.md) · [实现原理](docs/ARCHITECTURE.md) · [数据来源](THIRD_PARTY_NOTICES.md) · [MIT 许可](LICENSE)
 
-历史参赛材料保留 v0.2.3 当时的功能范围。[项目申报书](docs/SUBMISSION.md) · [一页申报书（PDF）](docs/MoonPortSync-brief.pdf)
+[项目申报书](docs/SUBMISSION.md) · [一页申报书（PDF）](docs/MoonPortSync-brief.pdf)

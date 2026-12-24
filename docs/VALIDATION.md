@@ -13,7 +13,7 @@
 | 输入、复核和进度 | 单侧 JSON 不完整时另一侧仍提供列名，正式比较拒绝错误输入。复核预填跳过理由。ID 100 在显示、模板和重登记后均可读。模拟离开事件验证未保存状态 |
 | 离线计算 | 多次预览、导出和换项目共用一个 Worker。模拟一次丢失响应并缩短超时等待，重试后新 Worker 正常计算。另模拟浏览器阻止创建 Worker，确认显示启动说明 |
 
-已在断网的无头 Edge 中运行 [浏览器回归用例](../tests/studio_browser.py)。CI 配置会在重建前后各测一次 HTML。此处仅记录本地结果，未运行远端 GitHub Actions。
+已在断网的无头 Edge 中运行 [浏览器回归用例](../tests/studio_browser.py)。远端 GitHub Actions（Ubuntu）已在 [main 流水线](https://github.com/SHIERWANTANG/MoonPortSync/actions/runs/51598148896) 与 [v0.3.1 标签流水线](https://github.com/SHIERWANTANG/MoonPortSync/actions/runs/51598149820) 中全项通过，覆盖第三方许可 SHA-256、`moon fmt/check`、JS/Wasm 测试、CLI 端到端以及重建前后的两轮离线 Chromium 浏览器回归。
 
 ### 本机补丁预览对照
 
