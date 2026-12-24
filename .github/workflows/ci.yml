@@ -27,9 +27,12 @@ jobs:
           cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  examples/json-patch/LICENSE
           837402bd25fad9b704265801ca3f92566a98157c1f9a7acd6f446299ba1c305a  examples/json-schema/LICENSE
           ce5cc0062a5023615b633d89f16b841cc054d2abd55da765a085637deaaa002e  docs/licenses/NotoSansSC-OFL.txt
+          86460c45017ffacb9aa9e18850fa9fdb036339dc8851125465f4a3f3442fc894  docs/licenses/MoonBit-core.txt
           EOF
       - name: Format
-        run: moon fmt --check . scripts/verify.mbtx scripts/refresh_reports.mbtx scripts/import_schema_directory.mbtx
+        run: |
+          moon fmt --check
+          moon fmt --check scripts/verify.mbtx scripts/refresh_reports.mbtx scripts/import_schema_directory.mbtx scripts/build_studio.mbtx
       - name: Check
         run: moon check --deny-warn
       - name: JavaScript tests
@@ -38,3 +41,16 @@ jobs:
         run: moon test --target wasm --deny-warn
       - name: End-to-end verification
         run: moon run --target wasm --deny-warn scripts/verify.mbtx
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser testing tools
+        run: |
+          python -m pip install playwright==1.66.1
+          python -m playwright install --with-deps --only-shell chromium
+      - name: Exercise the shipped HTML offline
+        run: python tests/studio_browser.py
+      - name: Rebuild offline studio
+        run: moon run --target wasm --deny-warn scripts/build_studio.mbtx
+      - name: Exercise the rebuilt HTML offline
+        run: python tests/studio_browser.py

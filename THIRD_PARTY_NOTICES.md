@@ -21,4 +21,6 @@
 
 ## MoonPortSync 自有内容与运行环境
 
-MoonPortSync 源码采用 [MIT 许可](LICENSE)。日期演示、排版对照数据和 `local.json` 本地映射由本项目编写。第三方测试数据保留上游许可及原始内容。运行时使用 MoonBit 工具链提供的 `moonbitlang/core`（Apache-2.0）和 Node.js，两者通过用户安装的运行环境提供。
+MoonPortSync 源码采用 [MIT 许可](LICENSE)。订单、配置、库存、日期、排版演示和 `local.json` 本地映射由本项目编写。第三方测试数据保留上游许可及原始内容。命令行使用 MoonBit 工具链和 Node.js。
+
+离线工作台内含编译后的 MoonBit 核心库代码。`moonbitlang/core` 的 Apache-2.0 许可和 Copyright 2025 International Digital Economy Academy 声明见 [MoonBit-core.txt](docs/licenses/MoonBit-core.txt)。在工作台左下角的「MoonBit 驱动」中可查看项目及核心库许可。

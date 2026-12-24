@@ -370,7 +370,65 @@ async fn main {
       ..
     },
   )
+  let orders = [
+    "--old", "examples/studio/orders-v1.json", "--new", "examples/studio/orders-v2.json",
+    "--ignore", "/requestId",
+  ]
+  let summary = cli(orders + ["--format", "json", "--fail-on-risk"], 1)
+  assert_true(
+    @json.parse(summary.stdout_text())
+    is {
+      "schema_version": "data-1",
+      "count": 8,
+      "risk_count": 3,
+      "selected_count": 8,
+      ..
+    },
+  )
+  ignore(
+    cli(
+      orders +
+      ["--ignore", "/order", "--ignore", "/customer", "--fail-on-review"],
+      0,
+    ),
+  )
+  ignore(cli(orders + ["--output", "examples/studio/orders-v1.json"], 2))
+  let table = [
+    "--old", "examples/studio/inventory-old.csv", "--new", "examples/studio/inventory-new.csv",
+    "--key", "/sku",
+  ]
+  let inventory = cli(table + ["--format", "json", "--fail-on-review"], 1)
+  assert_true(
+    @json.parse(inventory.stdout_text())
+    is { "count": 6, "risk_count": 1, "selected_count": 6, .. },
+  )
+  let csv = cli(table + ["--format", "csv"], 0)
+  assert_true(
+    csv
+    .stdout_text()
+    .contains("\"sku\",\"商品\",\"库存\",\"单价\",\"仓库\"\r\n"),
+  )
+  assert_true(csv.stdout_text().contains("HB-06"))
+  assert_false(csv.stdout_text().contains("MS-03"))
+  ignore(cli(table + ["--ignore", "/invalid~escape"], 2))
+  let forward = "_build/verification/forward.json"
+  let backward = "_build/verification/backward.json"
+  let merged = "_build/verification/merged.json"
+  ignore(cli(orders + ["--format", "patch", "--output", forward], 0))
+  ignore(cli(orders + ["--format", "undo", "--output", backward], 0))
+  let base = "examples/studio/orders-v1.json"
+  ignore(cli(["--old", base, "--apply", forward, "--output", merged], 0))
+  assert_true(
+    @json.parse(@fs.read_text(merged)) ==
+    @json.parse(cli(orders + ["--format", "merged"], 0).stdout_text()),
+  )
+  assert_true(
+    @json.parse(cli(["--old", merged, "--apply", backward], 0).stdout_text()) ==
+    @json.parse(@fs.read_text(base)),
+  )
+  ignore(cli(["--old", base, "--apply", forward, "--output", forward], 2))
+  ignore(cli(["--old", base, "--apply", base], 2))
   println(
-    "End-to-end verification passed: fixtures, golden reports, JSON, UTF-8, paths, overwrite protection, and exit codes 0/1/2.",
+    "End-to-end verification passed: six golden reports, tables, risk policies, patch replay and undo, UTF-8, paths, overwrite protection, and exit codes 0/1/2.",
   )
 }

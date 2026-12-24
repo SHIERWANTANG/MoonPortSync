@@ -1,0 +1,25 @@
+{
+  "order": {
+    "id": "ORD-2026-1024",
+    "status": "paid",
+    "currency": "CNY",
+    "total": "299.00",
+    "tax": 15.5,
+    "delivery": {
+      "city": "杭州",
+      "fee": 0,
+      "eta": "2026-06-12"
+    },
+    "items": [
+      { "sku": "KB-01", "quantity": 1 },
+      { "sku": "CA-02", "quantity": 3 }
+    ]
+  },
+  "customer": {
+    "id": 9027,
+    "name": "林小满",
+    "vip": "gold",
+    "points": 240
+  },
+  "requestId": "req-512f"
+}

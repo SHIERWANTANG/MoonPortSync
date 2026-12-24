@@ -1,0 +1,59 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Bundle the compiled worker and local assets. No CDN, fetch or dev server.
+async fn main {
+  let build = @process.run(
+    "moon",
+    ["build", "cmd/studio", "--release", "--target", "js", "--deny-warn"],
+    stdout=Collect,
+    stderr=Collect,
+    no_console_window=true,
+  )
+  if build.exit_code != 0 {
+    fail(build.stderr_text())
+  }
+  let assets : Map[String, Json] = {
+    "engine": Json::string(
+      @fs.read_text("_build/js/release/build/cmd/studio/studio.js"),
+    ),
+    "license": Json::string(
+      @fs.read_text("LICENSE") +
+      "\n\nMoonBit core\n" +
+      @fs.read_text("docs/licenses/MoonBit-core.txt"),
+    ),
+  }
+  for
+    name in [
+      "orders-v1.json", "orders-v2.json", "staging.json", "production.json", "inventory-old.csv",
+      "inventory-new.csv",
+    ] {
+    assets[name] = Json::string(@fs.read_text("examples/studio/" + name))
+  }
+  for name in ["old.json", "new.json", "local.json", "config.json"] {
+    assets[name] = Json::string(@fs.read_text("examples/demo/" + name))
+  }
+  let js = StringBuilder()
+  for name in ["base", "workspace", "dialogs", "extras", "actions"] {
+    js.write_string(@fs.read_text("studio/" + name + ".js") + "\n")
+  }
+  let css = @fs.read_text("studio/style.css") +
+    "\n" +
+    @fs.read_text("studio/controls.css")
+  let payload = Json::object(assets)
+    .stringify()
+    .replace_all(old="<", new="\\u003c")
+  let html = @fs.read_text("studio/index.html")
+    .replace_all(old="/*STYLE*/", new=css)
+    .replace_all(old="/*APP*/", new=js.to_string())
+    .replace_all(old="/*ASSETS*/", new=payload)
+  @fs.write_text("MoonPortSync.html", html)
+  println("Built standalone MoonPortSync.html")
+}

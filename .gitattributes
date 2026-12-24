@@ -3,6 +3,8 @@
 *.mbt text eol=lf
 *.mbtx text eol=lf
 *.md text eol=lf
+MoonPortSync.html text eol=lf linguist-generated=true
+docs/licenses/MoonBit-core.txt -text
 # Preserve the upstream license notice file verbatim, including its final blank line.
 examples/json-patch/UPSTREAM_README.md whitespace=-blank-at-eof
 examples/json-patch/HISTORICAL_README.md -text

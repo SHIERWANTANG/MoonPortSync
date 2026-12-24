@@ -2,7 +2,7 @@
 package "moonportsync/moonportsync/cli"
 
 // Values
-pub const VERSION : String = "0.2.3"
+pub const VERSION : String = "0.3.1"
 
 pub fn parse_args(Array[String]) -> Options raise
 
@@ -17,6 +17,12 @@ pub impl Show for UsageError
 // Types and methods
 pub(all) struct Options {
   config : String?
+  old_file : String?
+  new_file : String?
+  patch_file : String?
+  key : String
+  ignore_paths : Array[String]
+  fail_on_risk : Bool
   output : String?
   format : String
   fail_on_review : Bool

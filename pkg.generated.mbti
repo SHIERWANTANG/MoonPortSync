@@ -6,15 +6,23 @@ import {
 }
 
 // Values
+pub fn apply_data_patch(@json.Json, @json.Json) -> @json.Json raise
+
 pub fn canonical_json(String) -> String raise
 
 pub fn compare_files(Array[SnapshotFile], Array[SnapshotFile], String, String) -> Report raise
 
 pub fn compare_texts(String, String, String, String) -> Report raise
 
+pub fn diff_data(@json.Json, @json.Json, key? : String, ignore? : Array[String], keep? : Array[Int32]) -> DataReport raise
+
 pub fn local_template(Array[SnapshotFile], String) -> String raise
 
 pub fn parse_config(String) -> Config raise
+
+pub fn read_data(String, String) -> @json.Json raise
+
+pub fn readable_id(String) -> @json.Json raise
 
 // Errors
 pub(all) suberror SyncError {
@@ -50,6 +58,30 @@ pub(all) struct Config {
   mapping_file : String?
   extract : Extractor
 }
+
+#derive(@json.ToJson)
+pub(all) struct DataChange {
+  path : String
+  row : String?
+  old_path : String
+  new_path : String
+  kind : String
+  before : @json.Json?
+  after : @json.Json?
+  risk : Bool
+  ignored : Bool
+  selected : Bool
+}
+
+pub(all) struct DataReport {
+  key : String
+  ignore : Array[String]
+  changes : Array[DataChange]
+  merged : @json.Json
+  patch : Array[@json.Json]
+  undo : Array[@json.Json]
+}
+pub fn DataReport::render(Self, String) -> String raise
 
 #derive(@json.ToJson)
 pub(all) struct Diagnostic {

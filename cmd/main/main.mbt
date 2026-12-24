@@ -9,6 +9,69 @@ fn execute(args : Array[String]) -> Int32 raise {
     println("MoonPortSync " + @cli.VERSION)
     return 0
   }
+  let (rendered, should_fail) = if options.old_file is Some(base) &&
+    options.patch_file is Some(patch) {
+    if options.output is Some(output) &&
+      (same_file(output, base) || same_file(output, patch)) {
+      raise @sync.Invalid("Output would overwrite an input: " + output)
+    }
+    let updated = @sync.apply_data_patch(
+      read_data_file(base),
+      @sync.read_data(read(patch), "json"),
+    )
+    (updated.stringify(indent=2) + "\n", false)
+  } else if options.old_file is Some(old) && options.new_file is Some(new) {
+    if options.output is Some(output) &&
+      (same_file(output, old) || same_file(output, new)) {
+      raise @sync.Invalid("Output would overwrite an input: " + output)
+    }
+    let report = @sync.diff_data(
+      read_data_file(old),
+      read_data_file(new),
+      key=options.key,
+      ignore=options.ignore_paths,
+    )
+    let blocked = report.changes.any(c => {
+      !c.ignored && (options.fail_on_review || (options.fail_on_risk && c.risk))
+    })
+    (report.render(options.format), blocked)
+  } else {
+    compare_tests(options)
+  }
+  match options.output {
+    Some(path) => {
+      let error = write_utf8(path, rendered)
+      if error != "" {
+        raise @sync.Invalid(error)
+      }
+      stderr("Report written: " + path)
+    }
+    None => stdout(rendered)
+  }
+  if should_fail {
+    1
+  } else {
+    0
+  }
+}
+
+///|
+fn read_data_file(path : String) -> Json raise {
+  let name = path.to_lower()
+  let mut format = "json"
+  for extension in ["jsonl", "ndjson", "csv", "tsv"] {
+    if name.has_suffix("." + extension) {
+      format = extension
+      break
+    }
+  }
+  @sync.read_data(read(path), format) catch {
+    err => raise @sync.Invalid(path + ": " + err.to_string())
+  }
+}
+
+///|
+fn compare_tests(options : @cli.Options) -> (String, Bool) raise {
   let config_path = options.config.unwrap()
   let config_text = read(config_path)
   let config = @sync.parse_config(config_text) catch {
@@ -50,7 +113,7 @@ fn execute(args : Array[String]) -> Int32 raise {
       }
     }
   }
-  let (rendered, should_fail) = if options.init_local {
+  if options.init_local {
     (@sync.local_template(new_files, config_text), false)
   } else {
     let report = @sync.compare_files(
@@ -62,21 +125,6 @@ fn execute(args : Array[String]) -> Int32 raise {
       report.to_markdown()
     }
     (text, options.fail_on_review && report.needs_review())
-  }
-  match options.output {
-    Some(path) => {
-      let error = write_utf8(path, rendered)
-      if error != "" {
-        raise @sync.Invalid(error)
-      }
-      stderr("Report written: " + path)
-    }
-    None => stdout(rendered)
-  }
-  if should_fail {
-    1
-  } else {
-    0
   }
 }
 

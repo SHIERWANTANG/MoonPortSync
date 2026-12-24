@@ -21,7 +21,7 @@ pub fn local_template(
     let c = snapshot.cases[id]
     records.push(
       Json::object({
-        "id": parse_json(id),
+        "id": readable_id(id),
         "status": Json::string("pending"),
         "input": c.input,
         "expected": c.expected,

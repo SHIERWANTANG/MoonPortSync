@@ -1,0 +1,9 @@
+{
+  "service": "checkout",
+  "features": { "coupons": true, "fastPay": true, "invoice": true },
+  "retries": 1,
+  "timeoutMs": "3.5s",
+  "regions": ["east"],
+  "logs": { "level": "warn" },
+  "build": { "timestamp": "2026-06-12T10:30:00Z" }
+}
