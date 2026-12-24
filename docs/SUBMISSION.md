@@ -1,33 +1,40 @@
 # MoonPortSync 项目申报书
 
-2026 年 12 月 MoonBit 黑客松 · 当前版本 **v0.3.1** · [下载一页 PDF](MoonPortSync-brief.pdf)
+2026 年 12 月 MoonBit 黑客松 · v0.3.1
 
 ## 基本信息
 
-- **项目名称**　MoonPortSync（离线数据对比与测试同步工作台）
+- **项目名称**　MoonPortSync（本地结构化数据对比合并与上游测试变更追踪工具）
 - **参赛者**　SHIERWANTANG（GitHub ID）
 - **联系方式**　由参赛者在报名表中填写
-- **GitHub 仓库链接**　[https://github.com/SHIERWANTANG/MoonPortSync](https://github.com/SHIERWANTANG/MoonPortSync)
-- **项目方向**　MoonBit 开发者工具 / 数据比对与测试维护
-- **是否为移植项目**　否。MoonPortSync 是原创开发者工具。
+- **GitHub 仓库链接**　https://github.com/SHIERWANTANG/MoonPortSync
+- **项目方向**　开发者工具与数据处理（原创项目）
 
-## 项目简介
+## 解决的具体问题
 
-MoonPortSync 是基于 MoonBit 构建的离线数据对比与测试同步工具，提供**单文件离线工作台（`MoonPortSync.html`）**、**命令行工具**与 **MoonBit 核心库**三种形态。面对接口返回值升级、环境配置漂移、重排导出的业务表格，以及开源库移植到 MoonBit 后的上游测试预期变化，MoonPortSync 能精确定位删除、类型变化和逻辑差异，支持逐项保留旧值或采用新版、生成并试跑正反 JSON Patch，以及关联本地测试清单进行复核。所有计算均在本地完成，无需后端或联网。
+在 MoonBit 生态移植开源库（例如 JSON Schema、JSON Patch）并跟进上游升级时，经常遇到一种隐蔽问题：某条测试用例的编号和输入都没变，但上游改了预期结果。本地测试按旧规则跑仍然全绿，人工去翻几百条 JSON 极容易漏掉。
 
-## 核心功能范围
+进一步把这套精确对比核心用到日常排障时，另一个痛点也很常见：接口返回值的数值变成字符串（`299.00` 变成 `"299.00"`）、导出的 CSV/JSONL 行序被打乱，或者需要只采纳其中几处变更并能随时回退。常规按行 diff 在重排时噪点极大，基于 JS `Number` 的工具会丢掉大整数精度（`9007199254740993` 被舍入），也很难直接给出可验证的双向补丁。
 
-- **离线单文件工作台**　双击 `MoonPortSync.html` 即可离线运行，由编译到 JavaScript 的 MoonBit 常驻 Web Worker 驱动，内置四组可编辑示例（接口升级、配置漂移、库存对账、日期测试移植），支持粘贴/拖入文件、逐项取舍并保存可续编的工作台副本。
-- **通用数据与表格对账**　支持 JSON、CSV、TSV、JSONL / NDJSON。可按唯一主键跨行序配对，按 JSON Pointer 前缀与 `*` 忽略路径，标记删除与类型变化风险；合并 CSV 保留原列序、支持普通负数原样往返并对公式文本加安全前缀。
-- **选择性合并与双向补丁**　按逐项取舍生成合并结果、正向 JSON Patch 与逆序回退补丁；内置内存副本补丁试跑器，支持 `add`、`remove`、`replace`、`test` 并在失败时精确标出步骤。
-- **精确数值与上游测试同步**　保留 JSON 原始十进制字面量并用 `BigInt` 比较指数，区分相邻大整数与同值不同写法；支持单文件及递归目录用例提取、重复/缺失诊断隔离、本地清单 `pending`/`ported`/`skipped`/`removed` 复核周期及易读数字 ID 展示。
-- **命令行与自动化门禁**　提供 `--old`/`--new`/`--key`/`--ignore`/`--apply`/`--fail-on-risk` 与原 `--config`/`--init-local`/`--fail-on-review`，支持 Markdown、JSON、合并结果、CSV 与补丁导出，并保护输入文件与快照目录不被覆盖。
-- **验证与可复现交付**　通过 JS（71/71）与 Wasm（69/69）双目标测试、256 种重排合并子集全枚举补丁回退验证、6 份可复现示例报告、CLI 端到端脚本及 GitHub Actions 双轮 Playwright 离线浏览器回归。
+## 实现路径与范围演进
 
-## 移植或参考说明
+项目以一套不依赖 I/O 的 MoonBit 核心库（`moonportsync/moonportsync`）为底座，同时编译到 JS 和 Wasm：
 
-- **实现与许可**　核心解析、精确数字比较、差异合并、补丁执行与工作台逻辑由本项目用 MoonBit 实现，源码采用 MIT 许可；命令行通过 Node.js 读写文件；离线工作台随附 `moonbitlang/core`（Apache-2.0）声明。
-- **JSON Schema Test Suite**　采用两个历史版本的 draft7 测试数据（MIT）。两版各有 882 条记录，报告识别出 1 条新增、1 条删除，并列出 4 条编号重复提示。 [上游仓库](https://github.com/json-schema-org/JSON-Schema-Test-Suite)
-- **JSON Patch Tests**　采用历史测试数据（Apache-2.0），复核同一个补丁从预期报错改为预期成功的用例。两份快照随附同版本的原始署名 `Copyright 2012 The Authors`、致谢和 Apache-2.0 全文。 [上游仓库](https://github.com/json-patch/json-patch-tests)
+1. **原申报目标完整交付（测试同步，v0.1.0–v0.2.3）**：支持单文件与递归目录用例提取、组合 ID（含 `$file`/`$key`/`$group_key`）、精确十进制规范化（`preserve_number_repr` + `BigInt` 指数）、重复键/缺字段隔离（单边不确定记录归入 `candidates`）、本地清单 `pending`/`ported`/`skipped`/`removed` 复核周期、`--init-local` 模板生成及 `--fail-on-review` CI 门禁。
+2. **赛期内实质扩展（通用对比、补丁引擎与离线工作台，v0.3.0–v0.3.1）**：
+   - 复用精确 JSON 与 JSON Pointer 引擎，新增 CSV/TSV/JSONL 解析、按唯一主键跨行序对齐、路径前缀与 `*` 忽略、删除与类型变化风险筛选，以及保留原列序、豁免严格负十进制且防护公式注入的 CSV 导出。
+   - 实现三阶段选择性合并与双向补丁生成（先改配对行 → 旧下标降序删 → 按实时长度追加，同步逆序输出 `undo`），并在独立副本上支持 `add`/`remove`/`replace`/`test` 补丁试跑。
+   - 将 MoonBit 编译为常驻 Web Worker 打包进单文件 `MoonPortSync.html`（CSP 限制 `default-src 'none'; connect-src 'none'`），缓存最近一次解析和合并方案，支持保存可续编工作台副本与浏览器内复核登记。
 
-AI 参与了设计、编码、测试和文档整理。 [使用指南](STUDIO.md) · [数据来源与许可](../THIRD_PARTY_NOTICES.md) · [样例报告](../examples/demo/report.md) · [验证记录](VALIDATION.md)
+**明确边界（不做的内容）**：不解析或执行被测源码，不代替运行测试；不做模糊名称匹配或自动猜测重命名；不建在线后端，不直接解析二进制 XLSX；补丁暂不支持 `move`/`copy` 与删除根文档；全内存比较（工作台单侧上限 5 MiB，CLI 单文件 32 MiB、目录上限 4096 文件 / 128 MiB）。
+
+## 验证结果与交付物
+
+- **单元测试**：JS 目标 71/71 通过（含 `cmd/studio` 白盒测试），Wasm 目标 69/69 通过，零警告；`patch_test.mbt` 对 8 处变更的重排记录枚举全部 256 种合并子集，验证正向与回退补丁精确往返。
+- **真实数据对照**：JSON Schema Test Suite draft7 完整目录（旧 57 / 新 56 文件，各 882 条记录）检出 1 条新增、1 条删除及 4 条重复 ID 诊断；JSON Patch Tests 历史提交（各 51 条记录）检出第 6 条同输入预期反转及 18 条缺字段诊断。
+- **端到端与浏览器回归**：`scripts/verify.mbtx` 校验 6 份金标准报告、退出码 0/1/2 与输入防覆盖保护；`tests/studio_browser.py` 在断网浏览器中验证全部交互、Worker 复用、超时恢复与副本重开；10,000 条记录（1.17 MB）重复补丁预览经 Worker 缓存优化从 219–312 ms 降至 20–46 ms。
+- **持续集成**：GitHub Actions 在 Ubuntu 上逐次校验第三方许可 SHA-256、`moon fmt/check`、双目标单测、CLI 端到端以及重建前后的两轮离线 Chromium 回归。
+
+## 原创性与许可说明
+
+项目核心逻辑、命令行与工作台均为原创 MoonBit 实现，源码采用 MIT 许可；命令行经由 Node.js 读写文件；离线包内嵌的 `moonbitlang/core` 附 Apache-2.0 声明。用于验证的 JSON Schema Test Suite（MIT）与 JSON Patch Tests（Apache-2.0，保留历史提交原文 README 及 `Copyright 2012 The Authors` 署名）均完整记录来源与校验值。AI 参与了编码、测试与文档整理，项目边界、技术取舍与回归验证由参赛者负责。
